@@ -44,7 +44,7 @@ COPY --from=app-build /app/build /
 
 
 # runtime
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26@sha256:fff9949e108d17bb0b3e256a27ed1df0aee2376f4e2c3549633505a9079b4b9f AS runtime
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26@sha256:dc85ea6ae1dc11dedc8de52b3f9d1d4a9777a1a0dde88ba426a181c1a49b900e AS runtime
 WORKDIR /app
 
 ARG NODE_ENV=production
