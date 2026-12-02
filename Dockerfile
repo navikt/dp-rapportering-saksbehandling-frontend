@@ -1,4 +1,4 @@
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS node
 RUN npm install -g corepack@latest --force && corepack enable
 
 WORKDIR /app
@@ -44,7 +44,7 @@ COPY --from=app-build /app/build /
 
 
 # runtime
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26@sha256:5bd21b1789445a904b01fa5ecbe101ef98d217b46140f7fbfec894f9dd49174f AS runtime
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26@sha256:dc85ea6ae1dc11dedc8de52b3f9d1d4a9777a1a0dde88ba426a181c1a49b900e AS runtime
 WORKDIR /app
 
 ARG NODE_ENV=production
@@ -53,8 +53,9 @@ ENV TZ="Europe/Oslo"
 EXPOSE 3000
 
 COPY ./package.json ./package.json
+COPY ./server.js ./server.js
 COPY --from=app-build /app/build/ ./build/
 COPY --from=app-build /app/public ./public
 COPY --from=app-dependencies /app/node_modules ./node_modules
 
-CMD ["./node_modules/@react-router/serve/dist/cli.js", "./build/server/index.js"]
+CMD ["./server.js"]
