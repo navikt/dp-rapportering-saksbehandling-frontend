@@ -18,6 +18,7 @@ try {
 if (!publicPath.startsWith("/")) publicPath = `/${publicPath}`;
 
 const app = express();
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(compression());
 app.use(
