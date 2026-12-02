@@ -152,6 +152,12 @@ app/
 
 Applikasjonen deployes automatisk til NAIS ved push til main branch. Deployment-konfigurasjon finnes i `.nais/`-mappen.
 
+Express-serveren stoler på nærmeste proxy (`trust proxy: 1`) slik at React Router
+bruker ekstern vert og protokoll fra `X-Forwarded-Host` og `X-Forwarded-Proto`.
+Dette forutsetter at trafikken til appen går gjennom en betrodd proxy som setter
+disse headerne. Uten dette kan HTTPS-baserte action-kall avvises med 400 av
+React Routers origin-/CSRF-sjekk.
+
 ### Miljøer
 
 - **Development**: Automatisk deployment ved PR merge
