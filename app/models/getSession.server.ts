@@ -14,7 +14,7 @@ export async function getSession(req: Request): Promise<INetworkResponse<ISessio
       status: "success",
       data: {
         expiresIn: 18000,
-        groups: [],
+        groups: [getEnv("SAKSBEHANDLER_GRUPPE")],
       },
     };
   }
