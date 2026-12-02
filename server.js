@@ -19,8 +19,14 @@ if (!publicPath.startsWith("/")) publicPath = `/${publicPath}`;
 
 const app = express();
 app.set("trust proxy", 1);
-app.disable("x-powered-by");
 app.use(compression());
+
+// http://expressjs.com/en/advanced/best-practice-security.html#at-a-minimum-disable-x-powered-by-header
+app.disable("x-powered-by");
+
+app.get(`${publicPath}/internal/isAlive`, (_, res) => res.sendStatus(200));
+app.get(`${publicPath}/internal/isReady`, (_, res) => res.sendStatus(200));
+
 app.use(
   path.posix.join(publicPath, "assets"),
   express.static(path.join(assetsDirectory, "assets"), { immutable: true, maxAge: "1y" }),

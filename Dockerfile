@@ -58,4 +58,4 @@ COPY --from=app-build /app/build/ ./build/
 COPY --from=app-build /app/public ./public
 COPY --from=app-dependencies /app/node_modules ./node_modules
 
-CMD ["node", "--enable-source-maps", "server.js"]
+CMD ["./server.js"]
