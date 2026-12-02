@@ -78,7 +78,7 @@ function DagCell({
               updated = dag.aktiviteter.map((a) => (a.type === type ? { ...a, timer: value } : a));
             } else {
               // Legg til ny aktivitet
-              updated = [...dag.aktiviteter, { id: uuidv7(), type, timer: value, dato: dag.dato }];
+              updated = [...dag.aktiviteter, { id: uuidv7(), type, timer: value }];
             }
             setKorrigerteDager((prev) =>
               prev.map((d) => (d.dato === dag.dato ? { ...d, aktiviteter: updated } : d)),

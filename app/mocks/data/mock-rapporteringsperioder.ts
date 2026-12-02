@@ -1226,7 +1226,6 @@ function byggRapporteringsperioderFraKonfigurasjon(
             aktiviteter?.[index]?.map(({ type, timer = null }) => ({
               id: uuidv7(),
               type,
-              dato,
               timer,
             })) ?? [],
         };

@@ -35,17 +35,17 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "8" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, timer: "8" }],
         },
         {
           ...baseDag,
           dato: "2024-01-03",
-          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-03", timer: "4.5" }],
+          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Arbeid, timer: "4.5" }],
         },
       ];
 
@@ -57,7 +57,7 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "" }],
         },
       ];
 
@@ -69,9 +69,7 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [
-            { id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "ugyldig" },
-          ],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "ugyldig" }],
         },
       ];
 
@@ -84,8 +82,8 @@ describe("AktivitetsTabell.helpers", () => {
           ...baseDag,
           dato: "2024-01-01",
           aktiviteter: [
-            { id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7" },
-            { id: "2", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" },
+            { id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "7" },
+            { id: "2", type: AKTIVITET_TYPE.Syk },
           ],
         },
       ];
@@ -98,7 +96,7 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -110,17 +108,17 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "2,5" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "2,5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "7,5" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, timer: "7,5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-03",
-          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-03", timer: "4" }],
+          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Arbeid, timer: "4" }],
         },
       ];
 
@@ -132,12 +130,12 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "2,5" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "2,5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "7.5" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
       ];
 
@@ -160,17 +158,17 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Fravaer, dato: "2024-01-02" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Fravaer }],
         },
         {
           ...baseDag,
           dato: "2024-01-03",
-          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Syk, dato: "2024-01-03" }],
+          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -183,8 +181,8 @@ describe("AktivitetsTabell.helpers", () => {
           ...baseDag,
           dato: "2024-01-01",
           aktiviteter: [
-            { id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "4" },
-            { id: "2", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" },
+            { id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "4" },
+            { id: "2", type: AKTIVITET_TYPE.Syk },
           ],
         },
       ];
@@ -197,17 +195,17 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Utdanning, dato: "2024-01-01" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Utdanning }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Utdanning, dato: "2024-01-02" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Utdanning }],
         },
         {
           ...baseDag,
           dato: "2024-01-03",
-          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Utdanning, dato: "2024-01-03" }],
+          aktiviteter: [{ id: "3", type: AKTIVITET_TYPE.Utdanning }],
         },
       ];
 
@@ -285,12 +283,12 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "8" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Arbeid, timer: "8" }],
         },
       ];
 
@@ -302,12 +300,12 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -321,7 +319,7 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
       ];
 
@@ -333,12 +331,12 @@ describe("AktivitetsTabell.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ id: "1", type: AKTIVITET_TYPE.Syk }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
-          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ id: "2", type: AKTIVITET_TYPE.Syk }],
         },
       ];
 

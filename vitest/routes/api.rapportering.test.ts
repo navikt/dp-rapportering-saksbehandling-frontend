@@ -52,7 +52,7 @@ describe("validering av api.rapportering", () => {
       {
         dagIndex: 0,
         dato: "2025-08-18",
-        aktiviteter: [{ id: "aktivitet-id", type: "Arbeid", dato: "2025-08-18", timer: "PT8H" }],
+        aktiviteter: [{ id: "aktivitet-id", type: "Arbeid", timer: "PT8H" }],
       },
     ],
     kilde: { rolle: "Saksbehandler", ident: "Z123456" },
@@ -199,9 +199,8 @@ describe("validering av api.rapportering", () => {
     ],
     ...[
       { type: "ukjent", dato: "2025-08-18" },
-      { type: "Arbeid", dato: "feil" },
-      { type: "Arbeid", dato: "2025-08-18", timer: "8" },
-      { type: "Arbeid", dato: "2025-08-18", timer: 8 },
+      { type: "Arbeid", timer: "8" },
+      { type: "Arbeid", timer: 8 },
     ].map((aktivitet): [string, unknown] => [
       `ugyldig aktivitet ${JSON.stringify(aktivitet)}`,
       { ...gyldigPeriode, dager: [{ ...gyldigPeriode.dager[0], aktiviteter: [aktivitet] }] },

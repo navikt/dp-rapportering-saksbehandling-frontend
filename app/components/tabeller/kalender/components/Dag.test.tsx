@@ -48,7 +48,7 @@ describe("Dag", () => {
       const dagMedArbeid: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-15", timer: "PT7H30M" }],
+        aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
       };
 
       render(
@@ -68,7 +68,7 @@ describe("Dag", () => {
       const dagMedSyk: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Syk", dato: "2024-01-15" }],
+        aktiviteter: [{ type: "Syk" }],
       };
 
       render(
@@ -88,7 +88,7 @@ describe("Dag", () => {
       const dagMedFerie: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Fravaer", dato: "2024-01-15" }],
+        aktiviteter: [{ type: "Fravaer" }],
       };
 
       render(
@@ -108,7 +108,7 @@ describe("Dag", () => {
       const dagMedUtdanning: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Utdanning", dato: "2024-01-15" }],
+        aktiviteter: [{ type: "Utdanning" }],
       };
 
       render(
@@ -128,7 +128,7 @@ describe("Dag", () => {
       const dagMedArbeid: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-15", timer: "PT7H30M" }],
+        aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
       };
 
       const { container } = render(
@@ -152,11 +152,7 @@ describe("Dag", () => {
       const dagMedFlereAktiviteter: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [
-          { type: "Utdanning", dato: "2024-01-15" },
-          { type: "Arbeid", dato: "2024-01-15", timer: "PT4H" },
-          { type: "Syk", dato: "2024-01-15" },
-        ],
+        aktiviteter: [{ type: "Utdanning" }, { type: "Arbeid", timer: "PT4H" }, { type: "Syk" }],
       };
 
       render(
@@ -180,10 +176,7 @@ describe("Dag", () => {
       const dagMedFlereAktiviteter: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [
-          { type: "Arbeid", dato: "2024-01-15", timer: "PT4H" },
-          { type: "Syk", dato: "2024-01-15" },
-        ],
+        aktiviteter: [{ type: "Arbeid", timer: "PT4H" }, { type: "Syk" }],
       };
 
       const { container } = render(
@@ -204,10 +197,7 @@ describe("Dag", () => {
       const dagMedFlereAktiviteter: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [
-          { type: "Arbeid", dato: "2024-01-15", timer: "PT4H" },
-          { type: "Syk", dato: "2024-01-15" },
-        ],
+        aktiviteter: [{ type: "Arbeid", timer: "PT4H" }, { type: "Syk" }],
       };
 
       const { container } = render(
@@ -230,10 +220,7 @@ describe("Dag", () => {
       const dagMedSykOgArbeid: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [
-          { type: "Arbeid", dato: "2024-01-15", timer: "PT4H" },
-          { type: "Syk", dato: "2024-01-15" },
-        ],
+        aktiviteter: [{ type: "Arbeid", timer: "PT4H" }, { type: "Syk" }],
       };
 
       render(
@@ -254,10 +241,7 @@ describe("Dag", () => {
       const dagMedFerieOgUtdanning: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [
-          { type: "Fravaer", dato: "2024-01-15" },
-          { type: "Utdanning", dato: "2024-01-15" },
-        ],
+        aktiviteter: [{ type: "Fravaer" }, { type: "Utdanning" }],
       };
 
       render(
@@ -280,7 +264,7 @@ describe("Dag", () => {
       const dagMedArbeidUtenTimer: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-15" }],
+        aktiviteter: [{ type: "Arbeid" }],
       };
 
       render(
@@ -300,7 +284,7 @@ describe("Dag", () => {
       const dagMedHeleTimer: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-15", timer: "PT8H" }],
+        aktiviteter: [{ type: "Arbeid", timer: "PT8H" }],
       };
 
       render(
@@ -320,7 +304,7 @@ describe("Dag", () => {
       const dagMedDesimalTimer: IRapporteringsperiodeDag = {
         dagIndex: 0,
         dato: "2024-01-15",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-15", timer: "PT3H45M" }],
+        aktiviteter: [{ type: "Arbeid", timer: "PT3H45M" }],
       };
 
       render(

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   AKTIVITET_TYPE,
+  ARBEIDSSOKERSTATUS_AARSAK,
   MELDEKORT_TYPE,
   OPPRETTET_AV,
   RAPPORTERINGSPERIODE_STATUS,
@@ -21,7 +22,6 @@ export const periodeSchema = z
 export const aktivitetSchema = z.object({
   id: nonEmptyString.optional(),
   type: z.enum(AKTIVITET_TYPE),
-  dato: z.iso.date(),
   timer: z.iso.duration().nullish(),
 });
 
@@ -34,6 +34,11 @@ export const rapporteringsperiodeDagSchema = z.object({
 export const kildeSchema = z.object({
   rolle: z.enum(ROLLE),
   ident: nonEmptyString,
+});
+
+export const sporsmalOmRegistrertArbeidssokerSchema = z.object({
+  svarFraBruker: z.boolean().nullable(),
+  arsakBrukerHarIkkeSvart: z.enum(ARBEIDSSOKERSTATUS_AARSAK).nullable(),
 });
 
 export const rapporteringsperiodeSchema = z.object({
@@ -55,6 +60,7 @@ export const rapporteringsperiodeSchema = z.object({
   innsendtTidspunkt: dateOrDateTime.nullable(),
   meldedato: z.iso.date().nullable(),
   registrertArbeidssoker: z.boolean().nullable(),
+  sporsmalOmRegistrertArbeidssoker: sporsmalOmRegistrertArbeidssokerSchema.nullish(),
 });
 
 export const sendInnMeldekortSchema = rapporteringsperiodeSchema
@@ -93,6 +99,9 @@ export type IPeriode = z.infer<typeof periodeSchema>;
 export type IAktivitet = z.infer<typeof aktivitetSchema>;
 export type IRapporteringsperiodeDag = z.infer<typeof rapporteringsperiodeDagSchema>;
 export type IKilde = z.infer<typeof kildeSchema>;
+export type ISporsmalOmRegistrertArbeidssoker = z.infer<
+  typeof sporsmalOmRegistrertArbeidssokerSchema
+>;
 export type IRapporteringsperiode = z.infer<typeof rapporteringsperiodeSchema>;
 export type ISendInnMeldekort = z.infer<typeof sendInnMeldekortSchema>;
 export type IKorrigerMeldekort = z.infer<typeof korrigerMeldekortSchema>;

@@ -3,6 +3,7 @@ import type { SetupWorker } from "msw/browser";
 import type {
   AKTIVITET_TYPE,
   ANSVARLIG_SYSTEM,
+  ARBEIDSSOKERSTATUS_AARSAK,
   DATA_TYPE,
   KJONN,
   MELDEKORT_TYPE,
@@ -21,6 +22,7 @@ export type {
   IRapporteringsperiode,
   IRapporteringsperiodeDag,
   ISendInnMeldekort,
+  ISporsmalOmRegistrertArbeidssoker,
 } from "./meldekort.schema";
 
 declare global {
@@ -82,6 +84,9 @@ export type TMeldekortType = (typeof MELDEKORT_TYPE)[keyof typeof MELDEKORT_TYPE
 
 export type TArbeidssokerperiodeStatus =
   (typeof ARBEIDSSOKERPERIODE_STATUS)[keyof typeof ARBEIDSSOKERPERIODE_STATUS];
+
+export type ArbeidssokerstatusAarsak =
+  (typeof ARBEIDSSOKERSTATUS_AARSAK)[keyof typeof ARBEIDSSOKERSTATUS_AARSAK];
 
 export type TDataType = (typeof DATA_TYPE)[keyof typeof DATA_TYPE];
 

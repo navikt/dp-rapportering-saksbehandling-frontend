@@ -69,12 +69,12 @@ describe("meldekort-liste utils", () => {
         dager: [
           {
             dato: "2024-01-01",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
             dagIndex: 0,
           },
           {
             dato: "2024-01-02",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "PT8H" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT8H" }],
             dagIndex: 1,
           },
         ],
@@ -91,22 +91,22 @@ describe("meldekort-liste utils", () => {
         dager: [
           {
             dato: "2024-01-01",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
             dagIndex: 0,
           },
           {
             dato: "2024-01-02",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
             dagIndex: 1,
           },
           {
             dato: "2024-01-03",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Fravaer, dato: "2024-01-03" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Fravaer }],
             dagIndex: 2,
           },
           {
             dato: "2024-01-04",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-04", timer: "PT8H" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT8H" }],
             dagIndex: 3,
           },
         ],
@@ -126,16 +126,16 @@ describe("meldekort-liste utils", () => {
           {
             dato: "2024-01-01",
             aktiviteter: [
-              { type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT4H" },
-              { type: AKTIVITET_TYPE.Utdanning, dato: "2024-01-01" },
+              { type: AKTIVITET_TYPE.Arbeid, timer: "PT4H" },
+              { type: AKTIVITET_TYPE.Utdanning },
             ],
             dagIndex: 0,
           },
           {
             dato: "2024-01-02",
             aktiviteter: [
-              { type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "PT8H" },
-              { type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" },
+              { type: AKTIVITET_TYPE.Arbeid, timer: "PT8H" },
+              { type: AKTIVITET_TYPE.Syk },
             ],
             dagIndex: 1,
           },
@@ -155,17 +155,17 @@ describe("meldekort-liste utils", () => {
         dager: [
           {
             dato: "2024-01-01",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H" }],
             dagIndex: 0,
           },
           {
             dato: "2024-01-02",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-02", timer: "PT8H" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT8H" }],
             dagIndex: 1,
           },
           {
             dato: "2024-01-03",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-03", timer: "PT6H" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT6H" }],
             dagIndex: 2,
           },
         ],

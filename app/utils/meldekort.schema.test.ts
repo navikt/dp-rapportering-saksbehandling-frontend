@@ -1,7 +1,9 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
+import { AKTIVITET_TYPE, ARBEIDSSOKERSTATUS_AARSAK } from "./constants";
 import {
+  aktivitetSchema,
   korrigerMeldekortSchema,
   rapporteringsperiodeSchema,
   sendInnMeldekortSchema,
@@ -18,7 +20,7 @@ const periode: IRapporteringsperiode = {
     {
       dagIndex: 0,
       dato: "2025-08-18",
-      aktiviteter: [{ type: "Arbeid", dato: "2025-08-18", timer: "PT8H" }],
+      aktiviteter: [{ type: "Arbeid", timer: "PT8H" }],
     },
   ],
   kanSendes: true,
@@ -34,6 +36,12 @@ const periode: IRapporteringsperiode = {
 };
 
 describe("meldekortskjemaer", () => {
+  it.each(Object.values(AKTIVITET_TYPE))("godtar aktivitet av type %s uten dato", (type) => {
+    const aktivitet = { type, timer: type === AKTIVITET_TYPE.Arbeid ? "PT8H" : null };
+
+    expect(aktivitetSchema.parse(aktivitet)).toEqual(aktivitet);
+  });
+
   it("eksporterer skjemautledede typer gjennom types-modulen", () => {
     expectTypeOf<IRapporteringsperiode>().toEqualTypeOf<
       z.infer<typeof rapporteringsperiodeSchema>
@@ -44,6 +52,36 @@ describe("meldekortskjemaer", () => {
 
   it("godtar en rapporteringsperiode med nullable og valgfrie felter", () => {
     expect(rapporteringsperiodeSchema.parse(periode)).toEqual(periode);
+  });
+
+  it.each([
+    undefined,
+    null,
+    { svarFraBruker: true, arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: false, arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: null, arsakBrukerHarIkkeSvart: null },
+    ...Object.values(ARBEIDSSOKERSTATUS_AARSAK).map((arsak) => ({
+      svarFraBruker: null,
+      arsakBrukerHarIkkeSvart: arsak,
+    })),
+  ])("bevarer gyldig spørsmål om arbeidssøkerstatus: %j", (sporsmal) => {
+    const data = { ...periode, sporsmalOmRegistrertArbeidssoker: sporsmal };
+    expect(rapporteringsperiodeSchema.parse(data)).toEqual(data);
+  });
+
+  it.each([
+    {},
+    { svarFraBruker: null },
+    { arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: "true", arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: null, arsakBrukerHarIkkeSvart: "UKJENT" },
+  ])("avviser ugyldig spørsmål om arbeidssøkerstatus: %j", (sporsmal) => {
+    expect(
+      rapporteringsperiodeSchema.safeParse({
+        ...periode,
+        sporsmalOmRegistrertArbeidssoker: sporsmal,
+      }).success,
+    ).toBe(false);
   });
 
   it.each([
