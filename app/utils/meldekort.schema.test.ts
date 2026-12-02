@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
+import { ARBEIDSSOKERSTATUS_AARSAK } from "./constants";
 import {
   korrigerMeldekortSchema,
   rapporteringsperiodeSchema,
@@ -44,6 +45,36 @@ describe("meldekortskjemaer", () => {
 
   it("godtar en rapporteringsperiode med nullable og valgfrie felter", () => {
     expect(rapporteringsperiodeSchema.parse(periode)).toEqual(periode);
+  });
+
+  it.each([
+    undefined,
+    null,
+    { svarFraBruker: true, arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: false, arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: null, arsakBrukerHarIkkeSvart: null },
+    ...Object.values(ARBEIDSSOKERSTATUS_AARSAK).map((arsak) => ({
+      svarFraBruker: null,
+      arsakBrukerHarIkkeSvart: arsak,
+    })),
+  ])("bevarer gyldig spørsmål om arbeidssøkerstatus: %j", (sporsmal) => {
+    const data = { ...periode, sporsmalOmRegistrertArbeidssoker: sporsmal };
+    expect(rapporteringsperiodeSchema.parse(data)).toEqual(data);
+  });
+
+  it.each([
+    {},
+    { svarFraBruker: null },
+    { arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: "true", arsakBrukerHarIkkeSvart: null },
+    { svarFraBruker: null, arsakBrukerHarIkkeSvart: "UKJENT" },
+  ])("avviser ugyldig spørsmål om arbeidssøkerstatus: %j", (sporsmal) => {
+    expect(
+      rapporteringsperiodeSchema.safeParse({
+        ...periode,
+        sporsmalOmRegistrertArbeidssoker: sporsmal,
+      }).success,
+    ).toBe(false);
   });
 
   it.each([
