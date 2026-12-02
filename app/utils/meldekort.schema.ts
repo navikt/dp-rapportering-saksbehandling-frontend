@@ -22,7 +22,6 @@ export const periodeSchema = z
 export const aktivitetSchema = z.object({
   id: nonEmptyString.optional(),
   type: z.enum(AKTIVITET_TYPE),
-  dato: z.iso.date(),
   timer: z.iso.duration().nullish(),
 });
 

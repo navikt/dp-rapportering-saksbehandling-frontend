@@ -88,7 +88,6 @@ export function endreDag(
     return {
       id: uuidv7(),
       type,
-      dato: dag.dato,
       timer: type === AKTIVITET_TYPE.Arbeid ? undefined : null,
     } as IKorrigertAktivitet;
   });
@@ -175,7 +174,6 @@ export function endreArbeid(
           // Vi gjenbruker aktivitetens ID hvis den allerede eksisterer
           id: dagHarArbeid?.id ?? uuidv7(),
           type: AKTIVITET_TYPE.Arbeid,
-          dato: dag.dato,
           timer,
         },
       ],

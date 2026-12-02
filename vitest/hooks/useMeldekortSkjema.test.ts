@@ -57,14 +57,14 @@ describe("useMeldekortSkjema", () => {
     {
       dagIndex: 0,
       dato: "2024-01-01",
-      aktiviteter: [{ id: "1", type: "Arbeid", dato: "2024-01-01", timer: "PT8H" }],
+      aktiviteter: [{ id: "1", type: "Arbeid", timer: "PT8H" }],
     },
   ];
   const mockKorrigerteDager: IKorrigertDag[] = [
     {
       dagIndex: 0,
       dato: "2024-01-01",
-      aktiviteter: [{ id: "1", type: "Arbeid", dato: "2024-01-01", timer: "8" }],
+      aktiviteter: [{ id: "1", type: "Arbeid", timer: "8" }],
     },
   ];
 
@@ -537,8 +537,8 @@ describe("useMeldekortSkjema", () => {
           dagIndex: 0,
           dato: datoMedFeil,
           aktiviteter: [
-            { id: "1", type: "Syk", dato: datoMedFeil },
-            { id: "2", type: "Syk", dato: datoMedFeil },
+            { id: "1", type: "Syk" },
+            { id: "2", type: "Syk" },
           ],
         },
       ];
@@ -580,8 +580,8 @@ describe("useMeldekortSkjema", () => {
           dagIndex: 0,
           dato: datoMedFeil,
           aktiviteter: [
-            { id: "1", type: "Arbeid", dato: datoMedFeil, timer: "4" },
-            { id: "2", type: "Syk", dato: datoMedFeil },
+            { id: "1", type: "Arbeid", timer: "4" },
+            { id: "2", type: "Syk" },
           ],
         },
       ];
@@ -629,37 +629,37 @@ describe("useMeldekortSkjema", () => {
         {
           dagIndex: 0,
           dato: datoMedFeil1,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil1, timer: null }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: null }],
         },
         {
           dagIndex: 1,
           dato: datoMedFeil2,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil2, timer: "" }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "" }],
         },
         {
           dagIndex: 2,
           dato: datoMedFeil3,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil3, timer: "   " }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "   " }],
         },
         {
           dagIndex: 3,
           dato: datoMedFeil4,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil4, timer: "-1" }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "-1" }],
         },
         {
           dagIndex: 4,
           dato: datoMedFeil5,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil5, timer: "25" }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "25" }],
         },
         {
           dagIndex: 5,
           dato: datoMedFeil6,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil6, timer: "0.3" }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "0.3" }],
         },
         {
           dagIndex: 6,
           dato: datoMedFeil7,
-          aktiviteter: [{ id: "1", type: "Syk", dato: datoMedFeil7, timer: "5" }],
+          aktiviteter: [{ id: "1", type: "Syk", timer: "5" }],
         },
       ];
 
@@ -725,7 +725,7 @@ describe("useMeldekortSkjema", () => {
         {
           dagIndex: 0,
           dato: datoMedFeil,
-          aktiviteter: [{ id: "1", type: "Arbeid", dato: datoMedFeil, timer: "0.3" }],
+          aktiviteter: [{ id: "1", type: "Arbeid", timer: "0.3" }],
         },
       ];
 

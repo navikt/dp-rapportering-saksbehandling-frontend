@@ -117,17 +117,8 @@ function harAktivitetEndringerForDag(
     return true;
   }
 
-  // Sorter begge arrays etter type og dato for konsistent sammenligning
-  const sorterteOpprinnelige = [...opprinnelige].sort((a, b) =>
-    a.type.localeCompare(b.type) !== 0
-      ? a.type.localeCompare(b.type)
-      : a.dato.localeCompare(b.dato),
-  );
-  const sorterteRedigerte = [...redigerte].sort((a, b) =>
-    a.type.localeCompare(b.type) !== 0
-      ? a.type.localeCompare(b.type)
-      : a.dato.localeCompare(b.dato),
-  );
+  const sorterteOpprinnelige = [...opprinnelige].sort((a, b) => a.type.localeCompare(b.type));
+  const sorterteRedigerte = [...redigerte].sort((a, b) => a.type.localeCompare(b.type));
 
   return sorterteOpprinnelige.some((opprinnelig, index) => {
     const redigert = sorterteRedigerte[index];
@@ -141,7 +132,6 @@ function harAktivitetEndringerForDag(
     // Redigerte timer må konverteres til number for sammenligning
     return (
       opprinnelig.type !== redigert.type ||
-      opprinnelig.dato !== redigert.dato ||
       konverterFraISO8601Varighet(opprinnelig.timer) !== konverterTilNumber(redigert.timer)
     );
   });

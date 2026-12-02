@@ -1,8 +1,9 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
-import { ARBEIDSSOKERSTATUS_AARSAK } from "./constants";
+import { AKTIVITET_TYPE, ARBEIDSSOKERSTATUS_AARSAK } from "./constants";
 import {
+  aktivitetSchema,
   korrigerMeldekortSchema,
   rapporteringsperiodeSchema,
   sendInnMeldekortSchema,
@@ -19,7 +20,7 @@ const periode: IRapporteringsperiode = {
     {
       dagIndex: 0,
       dato: "2025-08-18",
-      aktiviteter: [{ type: "Arbeid", dato: "2025-08-18", timer: "PT8H" }],
+      aktiviteter: [{ type: "Arbeid", timer: "PT8H" }],
     },
   ],
   kanSendes: true,
@@ -35,6 +36,12 @@ const periode: IRapporteringsperiode = {
 };
 
 describe("meldekortskjemaer", () => {
+  it.each(Object.values(AKTIVITET_TYPE))("godtar aktivitet av type %s uten dato", (type) => {
+    const aktivitet = { type, timer: type === AKTIVITET_TYPE.Arbeid ? "PT8H" : null };
+
+    expect(aktivitetSchema.parse(aktivitet)).toEqual(aktivitet);
+  });
+
   it("eksporterer skjemautledede typer gjennom types-modulen", () => {
     expectTypeOf<IRapporteringsperiode>().toEqualTypeOf<
       z.infer<typeof rapporteringsperiodeSchema>

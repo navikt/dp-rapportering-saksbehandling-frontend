@@ -72,7 +72,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
         },
       ];
 
@@ -80,7 +80,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
       ];
 
@@ -93,7 +93,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -101,7 +101,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -126,7 +126,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
         },
       ];
 
@@ -134,7 +134,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -146,7 +146,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
         },
       ];
 
@@ -154,7 +154,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "8" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "8" }],
         },
       ];
 
@@ -166,7 +166,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
         },
       ];
 
@@ -175,8 +175,8 @@ describe("meldekort-validering.helpers", () => {
           ...baseDag,
           dato: "2024-01-01",
           aktiviteter: [
-            { type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" },
-            { type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" },
+            { type: AKTIVITET_TYPE.Arbeid, timer: "7.5" },
+            { type: AKTIVITET_TYPE.Syk },
           ],
         },
       ];
@@ -193,7 +193,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -205,7 +205,7 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -219,13 +219,13 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "PT7H30M" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "PT7H30M" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
           dagIndex: 1,
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -233,13 +233,13 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "8" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "8" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
           dagIndex: 1,
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -328,7 +328,7 @@ describe("meldekort-validering.helpers", () => {
           {
             ...baseDag,
             dato: "2024-01-01",
-            aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+            aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
           },
         ],
       };
@@ -383,7 +383,7 @@ describe("meldekort-validering.helpers", () => {
           ...baseDag,
           dato: "2024-01-02",
           dagIndex: 1,
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -399,13 +399,13 @@ describe("meldekort-validering.helpers", () => {
         {
           ...baseDag,
           dato: "2024-01-01",
-          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, dato: "2024-01-01", timer: "7.5" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Arbeid, timer: "7.5" }],
         },
         {
           ...baseDag,
           dato: "2024-01-02",
           dagIndex: 1,
-          aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-02" }],
+          aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
         },
       ];
 
@@ -627,7 +627,7 @@ describe("meldekort-validering.helpers", () => {
             {
               ...baseDag,
               dato: "2024-01-01",
-              aktiviteter: [{ type: AKTIVITET_TYPE.Syk, dato: "2024-01-01" }],
+              aktiviteter: [{ type: AKTIVITET_TYPE.Syk }],
             },
           ],
         };

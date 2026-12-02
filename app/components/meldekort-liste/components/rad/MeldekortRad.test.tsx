@@ -42,12 +42,12 @@ describe("MeldekortRad", () => {
       {
         dagIndex: 0,
         dato: "2024-01-01",
-        aktiviteter: [{ type: "Arbeid", dato: "2024-01-01", timer: "PT7H30M" }],
+        aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
       },
       {
         dagIndex: 1,
         dato: "2024-01-02",
-        aktiviteter: [{ type: "Syk", dato: "2024-01-02" }],
+        aktiviteter: [{ type: "Syk" }],
       },
       ...Array.from({ length: 12 }, (_, i) => ({
         dagIndex: i + 2,
@@ -242,22 +242,22 @@ describe("MeldekortRad", () => {
           {
             dagIndex: 0,
             dato: "2024-01-01",
-            aktiviteter: [{ type: "Utdanning", dato: "2024-01-01" }],
+            aktiviteter: [{ type: "Utdanning" }],
           },
           {
             dagIndex: 1,
             dato: "2024-01-02",
-            aktiviteter: [{ type: "Arbeid", dato: "2024-01-02", timer: "PT7H30M" }],
+            aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
           },
           {
             dagIndex: 2,
             dato: "2024-01-03",
-            aktiviteter: [{ type: "Syk", dato: "2024-01-03" }],
+            aktiviteter: [{ type: "Syk" }],
           },
           {
             dagIndex: 3,
             dato: "2024-01-04",
-            aktiviteter: [{ type: "Fravaer", dato: "2024-01-04" }],
+            aktiviteter: [{ type: "Fravaer" }],
           },
           ...Array.from({ length: 10 }, (_, i) => ({
             dagIndex: i + 4,
@@ -544,10 +544,10 @@ describe("MeldekortRad", () => {
           aktiviteter:
             index % 2 === 0
               ? [
-                  { type: "Arbeid", dato: dag.dato, timer: "PT4H" },
-                  { type: "Syk", dato: dag.dato },
-                  { type: "Fravaer", dato: dag.dato },
-                  { type: "Utdanning", dato: dag.dato },
+                  { type: "Arbeid", timer: "PT4H" },
+                  { type: "Syk" },
+                  { type: "Fravaer" },
+                  { type: "Utdanning" },
                 ]
               : [],
         })),

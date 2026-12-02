@@ -46,7 +46,7 @@ describe("kalenderOgAktiviteter.helpers", () => {
           {
             dagIndex: 0,
             dato: "2024-01-01",
-            aktiviteter: [{ type: "Syk", dato: "2024-01-01" }],
+            aktiviteter: [{ type: "Syk" }],
           },
         ],
       };
@@ -63,17 +63,17 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-01", timer: "PT7H30M" }],
+              aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
             },
             {
               dagIndex: 1,
               dato: "2024-01-02",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-02", timer: "PT5H" }],
+              aktiviteter: [{ type: "Arbeid", timer: "PT5H" }],
             },
             {
               dagIndex: 2,
               dato: "2024-01-03",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-03", timer: "PT8H" }],
+              aktiviteter: [{ type: "Arbeid", timer: "PT8H" }],
             },
           ],
         };
@@ -89,7 +89,7 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-01" }],
+              aktiviteter: [{ type: "Arbeid" }],
             },
           ],
         };
@@ -107,7 +107,6 @@ describe("kalenderOgAktiviteter.helpers", () => {
             aktiviteter: [
               {
                 type: "Arbeid",
-                dato: `2024-01-${String(i + 1).padStart(2, "0")}`,
                 timer: "PT7H30M",
               },
             ],
@@ -127,17 +126,17 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Syk", dato: "2024-01-01" }],
+              aktiviteter: [{ type: "Syk" }],
             },
             {
               dagIndex: 1,
               dato: "2024-01-02",
-              aktiviteter: [{ type: "Syk", dato: "2024-01-02" }],
+              aktiviteter: [{ type: "Syk" }],
             },
             {
               dagIndex: 2,
               dato: "2024-01-03",
-              aktiviteter: [{ type: "Syk", dato: "2024-01-03" }],
+              aktiviteter: [{ type: "Syk" }],
             },
           ],
         };
@@ -153,12 +152,12 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Fravaer", dato: "2024-01-01" }],
+              aktiviteter: [{ type: "Fravaer" }],
             },
             {
               dagIndex: 1,
               dato: "2024-01-02",
-              aktiviteter: [{ type: "Fravaer", dato: "2024-01-02" }],
+              aktiviteter: [{ type: "Fravaer" }],
             },
           ],
         };
@@ -174,7 +173,7 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Utdanning", dato: "2024-01-01" }],
+              aktiviteter: [{ type: "Utdanning" }],
             },
           ],
         };
@@ -192,15 +191,12 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [
-                { type: "Arbeid", dato: "2024-01-01", timer: "PT4H" },
-                { type: "Syk", dato: "2024-01-01" },
-              ],
+              aktiviteter: [{ type: "Arbeid", timer: "PT4H" }, { type: "Syk" }],
             },
             {
               dagIndex: 1,
               dato: "2024-01-02",
-              aktiviteter: [{ type: "Syk", dato: "2024-01-02" }],
+              aktiviteter: [{ type: "Syk" }],
             },
           ],
         };
@@ -219,12 +215,12 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-01", timer: "PT7H30M" }],
+              aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
             },
             {
               dagIndex: 1,
               dato: "2024-01-02",
-              aktiviteter: [{ type: "Syk", dato: "2024-01-02" }],
+              aktiviteter: [{ type: "Syk" }],
             },
             {
               dagIndex: 2,
@@ -261,7 +257,7 @@ describe("kalenderOgAktiviteter.helpers", () => {
             {
               dagIndex: 0,
               dato: "2024-01-01",
-              aktiviteter: [{ type: "Arbeid", dato: "2024-01-01", timer: "PT7H30M" }],
+              aktiviteter: [{ type: "Arbeid", timer: "PT7H30M" }],
             },
           ],
         };

@@ -101,7 +101,6 @@ class SessionRecord {
                 z.object({
                   id: z.string().optional(),
                   type: z.string(),
-                  dato: z.string(),
                   timer: z.string().nullable().optional(),
                 }),
               ),
