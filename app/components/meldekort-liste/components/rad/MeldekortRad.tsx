@@ -207,6 +207,7 @@ export function MeldekortRad({
     <Table.ExpandableRow
       ref={rowRef}
       togglePlacement={togglePlacement}
+      contentGutter="none"
       open={isOpen}
       onOpenChange={handleOpenChange}
       content={
