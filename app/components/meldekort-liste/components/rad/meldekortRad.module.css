@@ -1,4 +1,5 @@
 .visning-container {
+  padding-inline: var(--ax-space-48);
   animation: fadeIn 0.5s ease-in;
 }
 
@@ -43,12 +44,6 @@
 }
 
 /* === Aksel Overrides === */
-
-/* Overstyrer padding inline på innholdet */
-:global(.aksel-table__expanded-row-content--gutter-left),
-:global(.aksel-table__expanded-row-content--gutter-right) {
-  padding-inline: var(--__ac-table-expanded-row-pi);
-}
 
 /* Expanded rows - light blue background */
 :global(.aksel-table__expandable-row--open),
