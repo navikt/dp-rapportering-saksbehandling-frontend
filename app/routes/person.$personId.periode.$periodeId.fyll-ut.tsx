@@ -175,7 +175,9 @@ export default function FyllUtPeriode() {
       ...(skalJusteringVisningAvSpm5 && {
         sporsmalOmRegistrertArbeidssoker: {
           svarFraBruker:
-            periode.type === MELDEKORT_TYPE.KORRIGERT ? null : skjema.state.registrertArbeidssoker,
+            periode.type === MELDEKORT_TYPE.KORRIGERT || erEtterregistrert
+              ? null
+              : skjema.state.registrertArbeidssoker,
           arsakBrukerHarIkkeSvart:
             periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart ?? null,
         },
