@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import type { IMeldekortHovedside } from "~/sanity/sider/hovedside/types";
 import {
   ANSVARLIG_SYSTEM,
+  ARBEIDSSOKERSTATUS_AARSAK,
   MELDEKORT_TYPE,
   OPPRETTET_AV,
   RAPPORTERINGSPERIODE_STATUS,
@@ -12,6 +14,7 @@ import type { IRapporteringsperiode } from "~/utils/types";
 import {
   erKildeSaksbehandler,
   erMeldekortKorrigert,
+  hentBeskjederForUtvidetInfo,
   kanMeldekortEndres,
   pluraliserDager,
 } from "./UtvidetInfo.helpers";
@@ -38,6 +41,94 @@ describe("UtvidetInfo.helpers", () => {
     meldedato: null,
     registrertArbeidssoker: null,
   };
+
+  describe("hentBeskjederForUtvidetInfo", () => {
+    const utvidetVisning = {
+      korrigertMeldekort: "Sanity-tekst for korrigert meldekort",
+      etterregistrertMeldekort: "Sanity-tekst for etterregistrert meldekort",
+      ikkeIDagpengesystemet: "Sanity-tekst for bruker utenfor dagpengesystemet",
+      periodeIFortid: "Sanity-tekst for arbeidssøkerperiode i fortid",
+      migrertFraArena: "Sanity-tekst for meldekort fra Arena",
+    };
+    const varsler: IMeldekortHovedside["varsler"] = {
+      forSentInnsendt: "Sendt inn {{antall}} {{dager}} etter fristen.",
+      fraArena: "Opprettet i Arena",
+      korrigeringAvArenaMeldekort: "Korrigering av Arena-meldekort",
+      etterregistrert: "Etterregistrert",
+      kanIkkeEndres: "Kan ikke endres",
+      belopSamsvarerIkke: "Beløpet samsvarer ikke med perioden",
+    };
+
+    it("returnerer en tom liste når ingen beskjeder er relevante", () => {
+      expect(
+        hentBeskjederForUtvidetInfo({
+          periode: basePeriode,
+          ansvarligSystem: ANSVARLIG_SYSTEM.DP,
+          varsler,
+          belopSamsvarerIkke: false,
+        }),
+      ).toEqual([]);
+    });
+
+    it("beholder årsaksbeskjed og begge advarsler i riktig rekkefølge uten en generell kan-ikke-endres-beskjed", () => {
+      expect(
+        hentBeskjederForUtvidetInfo({
+          periode: {
+            ...basePeriode,
+            meldedato: "2024-01-20",
+            sisteFristForTrekk: "2024-01-17",
+            sporsmalOmRegistrertArbeidssoker: {
+              svarFraBruker: null,
+              arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+            },
+          },
+          ansvarligSystem: ANSVARLIG_SYSTEM.DP,
+          variant: "B",
+          varsler,
+          utvidetVisning,
+          belopSamsvarerIkke: true,
+        }),
+      ).toEqual([
+        {
+          id: "arbeidssokerAarsak",
+          tekst: utvidetVisning.periodeIFortid,
+          color: "info",
+        },
+        {
+          id: "forSentInnsendt",
+          tekst: "Sendt inn 3 dager etter fristen.",
+          color: "warning",
+        },
+        {
+          id: "belopSamsvarerIkke",
+          tekst: varsler.belopSamsvarerIkke,
+          color: "warning",
+        },
+      ]);
+    });
+
+    it("bruker eksisterende Sanity-diagnostikk når årsaksteksten mangler", () => {
+      expect(
+        hentBeskjederForUtvidetInfo({
+          periode: {
+            ...basePeriode,
+            sporsmalOmRegistrertArbeidssoker: {
+              svarFraBruker: null,
+              arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+            },
+          },
+          ansvarligSystem: ANSVARLIG_SYSTEM.DP,
+          belopSamsvarerIkke: false,
+        }),
+      ).toEqual([
+        {
+          id: "arbeidssokerAarsak",
+          tekst: "[Mangler Sanity: hovedside.utvidetVisning.periodeIFortid]",
+          color: "info",
+        },
+      ]);
+    });
+  });
 
   describe("kanMeldekortEndres", () => {
     it("skal returnere true når periode kan endres og ansvarlig system er DP", () => {

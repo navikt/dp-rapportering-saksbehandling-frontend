@@ -36,6 +36,16 @@ const mockHovedsideData: IMeldekortHovedside = {
     aktiviteterTittel: "Aktiviteter",
     noActivitiesText: "Ingen aktiviteter registrert",
     tabellTittel: "Detaljert informasjon om meldekortet",
+    korrigertMeldekort:
+      "Dette meldekortet er en korrigering og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
+    etterregistrertMeldekort:
+      "Dette meldekortet er typen Etterregistrert og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
+    ikkeIDagpengesystemet:
+      "På innsendingstidspunktet var ikke bruker i dagpengesystemet, og kunne derfor ikke svare på spørsmålet om arbeidssøkerregistrering.",
+    periodeIFortid:
+      "Bruker sendte meldekortet for sent til å kunne svare på spørsmålet om arbeidssøkerregistrering.",
+    migrertFraArena:
+      "Dette meldekortet er sendt inn til Arena og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
     infoLabels: {
       meldedato: "Meldedato:",
       datoForInnsending: "Dato for innsending:",
