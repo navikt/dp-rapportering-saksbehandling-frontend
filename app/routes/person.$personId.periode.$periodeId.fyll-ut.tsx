@@ -209,6 +209,7 @@ export default function FyllUtPeriode() {
     onCancel: handleCancel,
     meldekortType: periode.type,
     opprettetAv: periode.opprettetAv,
+    arbeidssokerQuestionDisabled: meldekortHarAarsak,
   });
 
   const { fraOgMed, tilOgMed } = periode.periode;

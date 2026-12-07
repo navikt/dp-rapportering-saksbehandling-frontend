@@ -76,6 +76,8 @@ interface UseMeldekortSkjemaOptions {
   meldekortType?: TMeldekortType;
   /** Hvem som opprettet meldekortet (Arena eller Dagpenger) */
   opprettetAv?: TOpprettetAv;
+  /** Om arbeidssøker-spørsmålet er deaktivert */
+  arbeidssokerQuestionDisabled?: boolean;
   /** Originale data for sammenligning ved korrigering */
   originalData?: {
     meldedato: string | null;
@@ -94,6 +96,7 @@ export function useMeldekortSkjema({
   isKorrigering = false,
   meldekortType,
   opprettetAv,
+  arbeidssokerQuestionDisabled = false,
   originalData,
 }: UseMeldekortSkjemaOptions) {
   // Saksbehandlerflaten er alltid true i denne konteksten
@@ -110,6 +113,7 @@ export function useMeldekortSkjema({
   const valideringsKontekst: IValideringsKontekst = {
     isKorrigering,
     showArbeidssokerField: visArbeidsokerSpm,
+    arbeidssokerQuestionDisabled,
     originalData,
   };
 

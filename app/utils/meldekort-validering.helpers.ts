@@ -33,6 +33,8 @@ export interface IValideringsKontekst {
   isKorrigering: boolean;
   /** Om arbeidssøker-spørsmålet skal vises og valideres */
   showArbeidssokerField: boolean;
+  /** Om arbeidssøker-spørsmålet er deaktivert */
+  arbeidssokerQuestionDisabled?: boolean;
   /** Originale data for sammenligning ved korrigering */
   originalData?: {
     meldedato: string | null;
@@ -207,7 +209,7 @@ export function validerMeldekortSkjema(
   kontekst: IValideringsKontekst,
 ): IValideringsFeil {
   const { meldedato, registrertArbeidssoker, begrunnelse, dager } = skjemaData;
-  const { isKorrigering, showArbeidssokerField } = kontekst;
+  const { isKorrigering, showArbeidssokerField, arbeidssokerQuestionDisabled } = kontekst;
 
   // Valider aktiviteter: timer-verdier, duplikate aktivitetstyper og ugyldige aktivitetskombinasjoner
   const ugyldigeAktiviteter = validerAktiviteter(dager);
@@ -227,7 +229,8 @@ export function validerMeldekortSkjema(
     // Fyll ut: Må ha meldedato + besvart arbeidssøker + begrunnelse (aktivitet IKKE påkrevd)
     return {
       meldedato: !meldedato,
-      arbeidssoker: showArbeidssokerField && registrertArbeidssoker === null,
+      arbeidssoker:
+        showArbeidssokerField && !arbeidssokerQuestionDisabled && registrertArbeidssoker === null,
       begrunnelse: begrunnelse.trim() === "",
       aktiviteter: ugyldigeAktiviteter,
       endringer: false,
