@@ -1,6 +1,7 @@
 import { Collection } from "@msw/data";
 import z from "zod";
 
+import { sporsmalOmRegistrertArbeidssokerSchema } from "~/utils/meldekort.schema";
 import { ScenarioType } from "~/utils/scenario.types";
 import type { IPerson, ISaksbehandler } from "~/utils/types";
 
@@ -122,6 +123,7 @@ class SessionRecord {
           innsendtTidspunkt: z.string().nullable(),
           meldedato: z.string().nullable(),
           registrertArbeidssoker: z.boolean().nullable(),
+          sporsmalOmRegistrertArbeidssoker: sporsmalOmRegistrertArbeidssokerSchema.nullish(),
           begrunnelse: z.string().optional(),
         }),
       }),

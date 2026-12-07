@@ -73,6 +73,7 @@ export const sendInnMeldekortSchema = rapporteringsperiodeSchema
     sisteFristForTrekk: true,
     opprettetAv: true,
     meldedato: true,
+    sporsmalOmRegistrertArbeidssoker: true,
   })
   .extend({
     status: z.literal(RAPPORTERINGSPERIODE_STATUS.Innsendt),
@@ -87,6 +88,7 @@ export const korrigerMeldekortSchema = rapporteringsperiodeSchema
     ident: true,
     periode: true,
     dager: true,
+    sporsmalOmRegistrertArbeidssoker: true,
   })
   .extend({
     originalMeldekortId: nonEmptyString,

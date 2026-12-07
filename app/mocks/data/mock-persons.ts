@@ -38,6 +38,18 @@ const personData: Array<IPerson & { id: string; scenario?: ScenarioType }> = [
     fodselsdato: "1990-04-04",
     scenario: ScenarioType.INGEN_MELDEKORT,
   },
+  {
+    ident: "05059512348",
+    id: "2277733",
+    fornavn: "Anne",
+    mellomnavn: "",
+    etternavn: "Årsak",
+    statsborgerskap: "Norsk",
+    ansvarligSystem: ANSVARLIG_SYSTEM.DP,
+    kjonn: KJONN.KVINNE,
+    fodselsdato: "1995-05-05",
+    scenario: ScenarioType.ARBEIDSSOKERSTATUS_AARSAKER,
+  },
 ];
 
 export const mockPersons: Array<IPerson & { id: string; scenario?: ScenarioType }> = personData;

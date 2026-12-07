@@ -4,6 +4,7 @@ export interface IMeldekortFyllUt {
   infovarsler: {
     arenaVarsel: string;
     etterregistrertVarsel: string;
+    meldekortHarAarsak: string;
   };
   utfyllingsskjema: {
     datovelgerLabel: string;

@@ -1,9 +1,11 @@
+import { InformationSquareIcon } from "@navikt/aksel-icons";
 import {
   Alert,
   BodyLong,
   Button,
   DatePicker,
   Heading,
+  InfoCard,
   Radio,
   RadioGroup,
   Textarea,
@@ -29,6 +31,7 @@ import { sanityTekst } from "~/sanity/utils";
 import styles from "~/styles/route-styles/fyllUt.module.css";
 import { getABTestVariant } from "~/utils/ab-test.server";
 import {
+  ARBEIDSSOKERSTATUS_AARSAK,
   MELDEKORT_TYPE,
   MODAL_ACTION_TYPE,
   OPPRETTET_AV,
@@ -44,6 +47,7 @@ import {
   konverterTimerTilISO8601Varighet,
 } from "~/utils/korrigering.utils";
 import type { ISendInnMeldekort } from "~/utils/types";
+import { erToggleAktiv, FEATURE_TOGGLES } from "~/utils/unleash.server";
 
 import type { Route } from "./+types/person.$personId.periode.$periodeId.fyll-ut";
 
@@ -56,6 +60,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const periode = await hentPeriode(request, params.personId, params.periodeId);
   const variant = getABTestVariant(request);
+
+  const skalJusteringVisningAvSpm5 = await erToggleAktiv(FEATURE_TOGGLES.justeringAvSpm5);
 
   // Hent fyll-ut innhold fra Sanity
   let fyllUtData: IMeldekortFyllUt | null = null;
@@ -72,12 +78,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     );
   }
 
-  return { periode, saksbehandler, personId, variant, fyllUtData };
+  return { periode, saksbehandler, personId, variant, fyllUtData, skalJusteringVisningAvSpm5 };
 }
 
 export default function FyllUtPeriode() {
   const navigate = useNavigate();
-  const { periode, saksbehandler, personId, variant, fyllUtData } = useLoaderData<typeof loader>();
+  const { periode, saksbehandler, personId, variant, fyllUtData, skalJusteringVisningAvSpm5 } =
+    useLoaderData<typeof loader>();
   const rootData = useRouteLoaderData("root");
   const fetcher = useFetcher();
   const { showSuccess, showError } = useToast();
@@ -89,6 +96,15 @@ export default function FyllUtPeriode() {
 
   const tekster = fyllUtData;
   const bekreftModalTekster = rootData?.sanityData?.bekreftModal;
+
+  const arbeidssokerstatusAarsak = Object.values(ARBEIDSSOKERSTATUS_AARSAK);
+  const meldekortHarAarsak = !!(
+    skalJusteringVisningAvSpm5 &&
+    periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart &&
+    arbeidssokerstatusAarsak.includes(
+      periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart,
+    )
+  );
 
   const [dager, setDager] = useState<IKorrigertDag[]>(
     periode.dager.map(konverterTimerFraISO8601Varighet),
@@ -156,6 +172,14 @@ export default function FyllUtPeriode() {
       kanSendesFra: periode.kanSendesFra,
       sisteFristForTrekk: periode.sisteFristForTrekk,
       opprettetAv: periode.opprettetAv,
+      ...(skalJusteringVisningAvSpm5 && {
+        sporsmalOmRegistrertArbeidssoker: {
+          svarFraBruker:
+            periode.type === MELDEKORT_TYPE.KORRIGERT ? null : skjema.state.registrertArbeidssoker,
+          arsakBrukerHarIkkeSvart:
+            periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart ?? null,
+        },
+      }),
     };
 
     const actionUrl = new URL("/api/rapportering", window.location.origin);
@@ -234,6 +258,17 @@ export default function FyllUtPeriode() {
           </Alert>
         )}
 
+        {meldekortHarAarsak && (
+          <InfoCard data-color="info">
+            <InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
+              {sanityTekst(
+                tekster?.infovarsler?.meldekortHarAarsak,
+                "fyllUt.infovarsler.meldekortHarAarsak",
+              )}
+            </InfoCard.Message>
+          </InfoCard>
+        )}
+
         {erEtterregistrert && (
           <Alert variant="info" size="small">
             {sanityTekst(
@@ -284,6 +319,7 @@ export default function FyllUtPeriode() {
               </DatePicker>
               {skjema.state.showArbeidssokerField && (
                 <RadioGroup
+                  disabled={meldekortHarAarsak}
                   readOnly={erEtterregistrert}
                   size="small"
                   legend={sanityTekst(
