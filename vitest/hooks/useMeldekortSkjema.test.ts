@@ -288,6 +288,28 @@ describe("useMeldekortSkjema", () => {
       expect(result.current.state.visValideringsfeil.arbeidssoker).toBe(true);
     });
 
+    it("should allow submit when arbeidssoker question is disabled", () => {
+      const { result } = renderHook(() =>
+        useMeldekortSkjema({
+          ...getDefaultProps(),
+          meldekortType: "Ordinaert",
+          skalJusteringVisningAvSpm5: true,
+          arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+          initialMeldedato: new Date("2024-01-15"),
+          initialBegrunnelse: "Test begrunnelse",
+        }),
+      );
+
+      act(() => {
+        const mockEvent = { preventDefault: vi.fn() } as unknown as React.FormEvent;
+        result.current.handlers.handleSubmit(mockEvent);
+      });
+
+      expect(result.current.state.registrertArbeidssoker).toBe(null);
+      expect(result.current.state.visValideringsfeil.arbeidssoker).toBe(false);
+      expect(result.current.state.modalOpen).toBe(true);
+    });
+
     it("should NOT validate arbeidssoker field when meldekortType is false", () => {
       const { result } = renderHook(() =>
         useMeldekortSkjema({
