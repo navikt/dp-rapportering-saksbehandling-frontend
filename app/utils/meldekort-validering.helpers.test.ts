@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { IKorrigertDag } from "~/utils/korrigering.utils";
 
-import { AKTIVITET_TYPE } from "./constants";
+import { AKTIVITET_TYPE, MELDEKORT_TYPE, OPPRETTET_AV } from "./constants";
 import type {
   ISkjemaData,
   ISkjemaRefs,
@@ -28,34 +28,27 @@ describe("meldekort-validering.helpers", () => {
   };
 
   describe("skalViseArbeidssokerSporsmal", () => {
-    // TODO: Oppdater disse testene når backend har lagt til "etterregistrert" type
-    it("skal alltid vise spørsmålet (inntil backend er klar)", () => {
-      expect(skalViseArbeidssokerSporsmal("ordinaer", false)).toBe(true);
-      expect(skalViseArbeidssokerSporsmal("ordinaer", true)).toBe(true);
-      expect(skalViseArbeidssokerSporsmal("korrigert", true)).toBe(true);
-      expect(skalViseArbeidssokerSporsmal(undefined, true)).toBe(true);
-      expect(skalViseArbeidssokerSporsmal(undefined, false)).toBe(true);
+    it("skal vise spørsmålet for ordinære og korrigerte meldekort og når typen mangler", () => {
+      expect(skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.ORDINAERT)).toBe(true);
+      expect(skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.KORRIGERT)).toBe(true);
+      expect(skalViseArbeidssokerSporsmal(undefined)).toBe(true);
     });
 
-    // TODO: Aktiver disse testene når backend er klar
-    // it("skal alltid vise spørsmålet i brukerflaten", () => {
-    //   expect(skalViseArbeidssokerSporsmal("ordinaer", false)).toBe(true);
-    //   expect(skalViseArbeidssokerSporsmal("etterregistrert", false)).toBe(true);
-    //   expect(skalViseArbeidssokerSporsmal(undefined, false)).toBe(true);
-    // });
-    //
-    // it("skal vise spørsmålet i saksbehandlerflaten for ordinære meldekort", () => {
-    //   expect(skalViseArbeidssokerSporsmal("ordinaer", true)).toBe(true);
-    //   expect(skalViseArbeidssokerSporsmal("korrigert", true)).toBe(true);
-    // });
-    //
-    // it("skal IKKE vise spørsmålet i saksbehandlerflaten for etterregistrerte meldekort", () => {
-    //   expect(skalViseArbeidssokerSporsmal("etterregistrert", true)).toBe(false);
-    // });
-    //
-    // it("skal vise spørsmålet når meldekorttype er undefined i saksbehandlerflaten", () => {
-    //   expect(skalViseArbeidssokerSporsmal(undefined, true)).toBe(true);
-    // });
+    it("skal skjule spørsmålet for etterregistrerte meldekort", () => {
+      expect(skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.ETTERREGISTRERT)).toBe(false);
+    });
+
+    it("skal skjule spørsmålet for Arena som før, med mindre opprettetAv ignoreres", () => {
+      expect(skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.ORDINAERT, true, OPPRETTET_AV.Arena)).toBe(
+        false,
+      );
+      expect(
+        skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.ORDINAERT, true, OPPRETTET_AV.Arena, true),
+      ).toBe(true);
+      expect(
+        skalViseArbeidssokerSporsmal(MELDEKORT_TYPE.ORDINAERT, true, OPPRETTET_AV.Dagpenger),
+      ).toBe(true);
+    });
   });
 
   describe("harAktivitetEndringer", () => {

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type IMeldekortSkjemaSubmitData, useMeldekortSkjema } from "~/hooks/useMeldekortSkjema";
 import { useNavigationWarning } from "~/hooks/useNavigationWarning";
-import { MODAL_ACTION_TYPE } from "~/utils/constants";
+import { ARBEIDSSOKERSTATUS_AARSAK, MODAL_ACTION_TYPE, OPPRETTET_AV } from "~/utils/constants";
 import type { IKorrigertDag, SetKorrigerteDager } from "~/utils/korrigering.utils";
 import type { IRapporteringsperiodeDag } from "~/utils/types";
 
@@ -169,6 +169,92 @@ describe("useMeldekortSkjema", () => {
 
       expect(result.current.state.registrertArbeidssoker).toBe(true);
       expect(result.current.state.hasChanges).toBe(false);
+    });
+
+    it("should default to null for etterregistrering when toggle is on", () => {
+      const { result } = renderHook(() =>
+        useMeldekortSkjema({
+          ...getDefaultProps(),
+          meldekortType: "Etterregistrert",
+          skalJusteringVisningAvSpm5: true,
+        }),
+      );
+
+      expect(result.current.state.registrertArbeidssoker).toBe(null);
+      expect(result.current.state.showArbeidssokerField).toBe(false);
+      expect(result.current.state.hasChanges).toBe(false);
+    });
+  });
+
+  describe("arbeidssokerfelt med toggle", () => {
+    it("skjuler feltet nar arsak er ETTERREGISTRERT_MELDEKORT og toggle er pa", () => {
+      const { result } = renderHook(() =>
+        useMeldekortSkjema({
+          ...getDefaultProps(),
+          meldekortType: "Ordinaert",
+          skalJusteringVisningAvSpm5: true,
+          arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ETTERREGISTRERT_MELDEKORT,
+        }),
+      );
+
+      expect(result.current.state.showArbeidssokerField).toBe(false);
+      expect(result.current.state.erArbeidssokerFieldDeaktivert).toBe(false);
+    });
+
+    it("viser feltet deaktivert ved annen arsak og krever ikke svar i validering", () => {
+      const { result } = renderHook(() =>
+        useMeldekortSkjema({
+          ...getDefaultProps(),
+          meldekortType: "Ordinaert",
+          skalJusteringVisningAvSpm5: true,
+          arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+        }),
+      );
+
+      expect(result.current.state.showArbeidssokerField).toBe(true);
+      expect(result.current.state.erArbeidssokerFieldDeaktivert).toBe(true);
+
+      act(() => {
+        result.current.handlers.handleBegrunnelseChange("Test begrunnelse");
+        result.current.handlers.handleSubmit({
+          preventDefault: vi.fn(),
+        } as unknown as React.FormEvent);
+      });
+
+      expect(result.current.state.visValideringsfeil.arbeidssoker).toBe(false);
+    });
+
+    it("folger samme logikk for Arena nar toggle er pa, men skjuler for Arena uten toggle", () => {
+      const propsUtenToggle = {
+        ...getDefaultProps(),
+        meldekortType: "Ordinaert" as const,
+        opprettetAv: OPPRETTET_AV.Arena,
+        arsakBrukerHarIkkeSvart:
+          ARBEIDSSOKERSTATUS_AARSAK.UKJENT_AARSAK_MELDEKORTET_ER_MIGRERT_FRA_ARENA,
+      };
+      const utenToggle = renderHook(() => useMeldekortSkjema(propsUtenToggle));
+      const medToggle = renderHook(() =>
+        useMeldekortSkjema({ ...propsUtenToggle, skalJusteringVisningAvSpm5: true }),
+      );
+
+      expect(utenToggle.result.current.state.showArbeidssokerField).toBe(false);
+      expect(medToggle.result.current.state.showArbeidssokerField).toBe(true);
+      expect(medToggle.result.current.state.erArbeidssokerFieldDeaktivert).toBe(true);
+    });
+
+    it("viser feltet aktivert for Arena uten arsak nar toggle er pa", () => {
+      const { result } = renderHook(() =>
+        useMeldekortSkjema({
+          ...getDefaultProps(),
+          meldekortType: "Ordinaert",
+          opprettetAv: OPPRETTET_AV.Arena,
+          skalJusteringVisningAvSpm5: true,
+          arsakBrukerHarIkkeSvart: null,
+        }),
+      );
+
+      expect(result.current.state.showArbeidssokerField).toBe(true);
+      expect(result.current.state.erArbeidssokerFieldDeaktivert).toBe(false);
     });
   });
 
@@ -347,6 +433,24 @@ describe("useMeldekortSkjema", () => {
     });
 
     describe("registrertArbeidssoker logikk", () => {
+      it("should send null registrertArbeidssoker for etterregistrerte meldekort when toggle is on", () => {
+        const { result } = renderHook(() =>
+          useMeldekortSkjema({
+            ...getDefaultProps(),
+            meldekortType: "Etterregistrert",
+            skalJusteringVisningAvSpm5: true,
+          }),
+        );
+
+        act(() => result.current.handlers.handleArbeidssokerChange(true));
+        act(() => result.current.handlers.openModal(MODAL_ACTION_TYPE.FULLFOR));
+        act(() => result.current.handlers.handleBekreft());
+
+        expect(mockOnSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({ registrertArbeidssoker: null }),
+        );
+      });
+
       /**
        * registrertArbeidssoker har forskjellig logikk for fyll-ut vs korrigering:
        *

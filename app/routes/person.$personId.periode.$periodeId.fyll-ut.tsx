@@ -97,14 +97,40 @@ export default function FyllUtPeriode() {
   const tekster = fyllUtData;
   const bekreftModalTekster = rootData?.sanityData?.bekreftModal;
 
+  const arsakBrukerHarIkkeSvart =
+    periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart ?? null;
+
   const arbeidssokerstatusAarsak = Object.values(ARBEIDSSOKERSTATUS_AARSAK);
   const meldekortHarAarsak = !!(
     skalJusteringVisningAvSpm5 &&
-    periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart &&
-    arbeidssokerstatusAarsak.includes(
-      periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart,
-    )
+    arsakBrukerHarIkkeSvart &&
+    arbeidssokerstatusAarsak.includes(arsakBrukerHarIkkeSvart)
   );
+
+  // Spesifikk varslingstekst per årsak, med felles tekst som fallback
+  const arsakInfo =
+    arsakBrukerHarIkkeSvart ===
+    ARBEIDSSOKERSTATUS_AARSAK.DAGPENGER_HAR_IKKE_ANSVAR_FOR_SPORSMAL_OM_ARBEIDSSOKERSTATUS
+      ? {
+          tekst: tekster?.infovarsler?.dagpengerHarIkkeAnsvarForSporsmalOmArbeidssokerstatus,
+          key: "fyllUt.infovarsler.dagpengerHarIkkeAnsvarForSporsmalOmArbeidssokerstatus",
+        }
+      : arsakBrukerHarIkkeSvart === ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID
+        ? {
+            tekst: tekster?.infovarsler?.arbeidssokerperiodenErIFortid,
+            key: "fyllUt.infovarsler.arbeidssokerperiodenErIFortid",
+          }
+        : {
+            tekst: tekster?.infovarsler?.meldekortHarAarsak,
+            key: "fyllUt.infovarsler.meldekortHarAarsak",
+          };
+
+  const arsakInfoTekst = arsakInfo.tekst
+    ? arsakInfo
+    : {
+        tekst: tekster?.infovarsler?.meldekortHarAarsak,
+        key: "fyllUt.infovarsler.meldekortHarAarsak",
+      };
 
   const [dager, setDager] = useState<IKorrigertDag[]>(
     periode.dager.map(konverterTimerFraISO8601Varighet),
@@ -151,10 +177,18 @@ export default function FyllUtPeriode() {
   }, [fetcher.state, fetcher.data, showSuccess, showError, navigate, varslerData]);
 
   const handleSubmit = () => {
-    // For etterregistrerte meldekort, sett alltid registrertArbeidssoker til true
-    const registrertArbeidssoker = erEtterregistrert
-      ? true
-      : (skjema.state.registrertArbeidssoker ?? false);
+    // Med toggle på skal svarFraBruker være null ved årsak, etterregistrering og korrigerte meldekort.
+    // registrertArbeidssoker speiler samme verdi med toggle på, og følger gammel logikk uten toggle.
+    const svarFraBruker =
+      meldekortHarAarsak || erEtterregistrert || periode.type === MELDEKORT_TYPE.KORRIGERT
+        ? null
+        : skjema.state.registrertArbeidssoker;
+
+    const registrertArbeidssoker = skalJusteringVisningAvSpm5
+      ? svarFraBruker
+      : erEtterregistrert
+        ? true
+        : (skjema.state.registrertArbeidssoker ?? false);
 
     const oppdatertPeriode: ISendInnMeldekort = {
       ident: periode.ident,
@@ -174,8 +208,7 @@ export default function FyllUtPeriode() {
       opprettetAv: periode.opprettetAv,
       ...(skalJusteringVisningAvSpm5 && {
         sporsmalOmRegistrertArbeidssoker: {
-          svarFraBruker:
-            periode.type === MELDEKORT_TYPE.KORRIGERT ? null : skjema.state.registrertArbeidssoker,
+          svarFraBruker,
           arsakBrukerHarIkkeSvart:
             periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart ?? null,
         },
@@ -207,6 +240,8 @@ export default function FyllUtPeriode() {
     onCancel: handleCancel,
     meldekortType: periode.type,
     opprettetAv: periode.opprettetAv,
+    skalJusteringVisningAvSpm5,
+    arsakBrukerHarIkkeSvart,
   });
 
   const { fraOgMed, tilOgMed } = periode.periode;
@@ -258,13 +293,10 @@ export default function FyllUtPeriode() {
           </Alert>
         )}
 
-        {meldekortHarAarsak && (
+        {skjema.state.erArbeidssokerFieldDeaktivert && (
           <InfoCard data-color="info">
             <InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
-              {sanityTekst(
-                tekster?.infovarsler?.meldekortHarAarsak,
-                "fyllUt.infovarsler.meldekortHarAarsak",
-              )}
+              {sanityTekst(arsakInfoTekst.tekst, arsakInfoTekst.key)}
             </InfoCard.Message>
           </InfoCard>
         )}
@@ -319,7 +351,7 @@ export default function FyllUtPeriode() {
               </DatePicker>
               {skjema.state.showArbeidssokerField && (
                 <RadioGroup
-                  disabled={meldekortHarAarsak}
+                  disabled={skjema.state.erArbeidssokerFieldDeaktivert}
                   readOnly={erEtterregistrert}
                   size="small"
                   legend={sanityTekst(

@@ -248,15 +248,22 @@ describe("validering av api.rapportering", () => {
     expect(korrigerPeriode).not.toHaveBeenCalled();
   });
 
-  it("godtar oppdatering med null meldedato og false arbeidssoker", async () => {
-    const payload = { ...gyldigOppdatering, originalMeldekortId: undefined };
-    expect(await kjorActionData(lagRequest(payload))).toHaveProperty("success", true);
-    expect(oppdaterPeriode).toHaveBeenCalledWith(
-      expect.objectContaining({
-        periode: expect.objectContaining({ registrertArbeidssoker: false, meldedato: null }),
-      }),
-    );
-  });
+  it.each([false, null])(
+    "godtar oppdatering med null meldedato og %s arbeidssoker",
+    async (registrertArbeidssoker) => {
+      const payload = {
+        ...gyldigOppdatering,
+        originalMeldekortId: undefined,
+        registrertArbeidssoker,
+      };
+      expect(await kjorActionData(lagRequest(payload))).toHaveProperty("success", true);
+      expect(oppdaterPeriode).toHaveBeenCalledWith(
+        expect.objectContaining({
+          periode: expect.objectContaining({ registrertArbeidssoker, meldedato: null }),
+        }),
+      );
+    },
+  );
 
   it.each([true, false, null])(
     "bevarer arbeidssokersvar %s og backend-arsak ved innsending",

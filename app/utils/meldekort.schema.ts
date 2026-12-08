@@ -80,7 +80,7 @@ export const sendInnMeldekortSchema = rapporteringsperiodeSchema
     kilde: kildeSchema,
     begrunnelse: z.string(),
     innsendtTidspunkt: rapporteringsperiodeSchema.shape.innsendtTidspunkt.optional(),
-    registrertArbeidssoker: z.boolean(),
+    registrertArbeidssoker: rapporteringsperiodeSchema.shape.registrertArbeidssoker,
   });
 
 export const korrigerMeldekortSchema = rapporteringsperiodeSchema
