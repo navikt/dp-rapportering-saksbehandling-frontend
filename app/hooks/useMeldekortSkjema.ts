@@ -3,7 +3,7 @@ import { subDays } from "date-fns";
 import { useReducer, useRef, useState } from "react";
 
 import { useNavigationWarning } from "~/hooks/useNavigationWarning";
-import { MELDEKORT_TYPE, MODAL_ACTION_TYPE } from "~/utils/constants";
+import { ARBEIDSSOKERSTATUS_AARSAK, MELDEKORT_TYPE, MODAL_ACTION_TYPE } from "~/utils/constants";
 import {
   harMinstEnGyldigAktivitet,
   type IKorrigertDag,
@@ -21,6 +21,7 @@ import {
   validerMeldekortSkjema,
 } from "~/utils/meldekort-validering.helpers";
 import type {
+  ArbeidssokerstatusAarsak,
   IPeriode,
   IRapporteringsperiodeDag,
   TMeldekortType,
@@ -74,8 +75,12 @@ interface UseMeldekortSkjemaOptions {
   isKorrigering?: boolean;
   /** Type meldekort fra backend (brukes for å sjekke om arbeidssøker-spørsmål skal vises) */
   meldekortType?: TMeldekortType;
-  /** Hvem som opprettet meldekortet (Arena eller Dagpenger) */
+  /** Hvem som opprettet meldekortet (Arena eller Dagpenger). Ignoreres når ny logikk er aktivert. */
   opprettetAv?: TOpprettetAv;
+  /** Om ny logikk for arbeidssøker-spørsmål er aktivert (Unleash-toggle) */
+  skalJusteringVisningAvSpm5?: boolean;
+  /** Årsak fra backend til at bruker ikke har svart på arbeidssøker-spørsmålet */
+  arsakBrukerHarIkkeSvart?: ArbeidssokerstatusAarsak | null;
   /** Originale data for sammenligning ved korrigering */
   originalData?: {
     meldedato: string | null;
@@ -94,22 +99,34 @@ export function useMeldekortSkjema({
   isKorrigering = false,
   meldekortType,
   opprettetAv,
+  skalJusteringVisningAvSpm5 = false,
+  arsakBrukerHarIkkeSvart,
   originalData,
 }: UseMeldekortSkjemaOptions) {
-  // Saksbehandlerflaten er alltid true i denne konteksten
-  const erSaksbehandlerFlate = true;
-
-  // Bestem om arbeidssøker-feltet skal vises
-  const visArbeidsokerSpm = skalViseArbeidssokerSporsmal(
-    meldekortType,
-    erSaksbehandlerFlate,
-    opprettetAv,
+  const arbeidssokerstatusAarsak = Object.values(ARBEIDSSOKERSTATUS_AARSAK) as string[];
+  const meldekortHarAarsak = !!(
+    skalJusteringVisningAvSpm5 &&
+    arsakBrukerHarIkkeSvart &&
+    arbeidssokerstatusAarsak.includes(arsakBrukerHarIkkeSvart)
   );
+
+  // Bestem om arbeidssøker-feltet skal vises. Med toggle på ignoreres opprettetAv,
+  // men etterregistrerte meldekort og årsaken ETTERREGISTRERT_MELDEKORT skjuler feltet.
+  const visArbeidsokerSpm =
+    skalViseArbeidssokerSporsmal(meldekortType, true, opprettetAv, skalJusteringVisningAvSpm5) &&
+    !(
+      meldekortHarAarsak &&
+      arsakBrukerHarIkkeSvart === ARBEIDSSOKERSTATUS_AARSAK.ETTERREGISTRERT_MELDEKORT
+    );
+
+  // Feltet vises deaktivert når backend har en årsak (og feltet ikke er skjult)
+  const erArbeidssokerFieldDeaktivert = meldekortHarAarsak && visArbeidsokerSpm;
 
   // Bygg valideringskontekst
   const valideringsKontekst: IValideringsKontekst = {
     isKorrigering,
     showArbeidssokerField: visArbeidsokerSpm,
+    erArbeidssokerFieldDeaktivert,
     originalData,
   };
 
@@ -121,9 +138,10 @@ export function useMeldekortSkjema({
   const aktiviteterRef = useRef<HTMLDivElement>(null);
 
   // State
-  // For etterregistrerte meldekort, sett automatisk registrertArbeidssoker til true
+  // Uten toggle: etterregistrerte meldekort får automatisk registrertArbeidssoker = true som før.
+  // Med toggle brukes sporsmalOmRegistrertArbeidssoker i stedet, og svaret skal være null.
   const initialRegistrertArbeidssoker =
-    meldekortType === MELDEKORT_TYPE.ETTERREGISTRERT ? true : null;
+    !skalJusteringVisningAvSpm5 && meldekortType === MELDEKORT_TYPE.ETTERREGISTRERT ? true : null;
   const [registrertArbeidssoker, setRegistrertArbeidssoker] = useState<boolean | null>(
     initialRegistrertArbeidssoker,
   );
@@ -195,9 +213,13 @@ export function useMeldekortSkjema({
       disableWarning();
       onSubmit({
         meldedato: valgtDato,
-        // Kun send registrertArbeidssoker ved fyll-ut (når showArbeidssokerField er true)
         registrertArbeidssoker:
-          visArbeidsokerSpm && registrertArbeidssoker !== null ? registrertArbeidssoker : undefined, // undefined = ikke send dette feltet
+          skalJusteringVisningAvSpm5 &&
+          (meldekortHarAarsak || meldekortType === MELDEKORT_TYPE.ETTERREGISTRERT)
+            ? null
+            : visArbeidsokerSpm && registrertArbeidssoker !== null
+              ? registrertArbeidssoker
+              : undefined,
         begrunnelse,
         dager,
       });
@@ -292,6 +314,7 @@ export function useMeldekortSkjema({
       visValideringsfeil,
       hasChanges,
       showArbeidssokerField: visArbeidsokerSpm,
+      erArbeidssokerFieldDeaktivert,
     },
 
     // Date picker props

@@ -107,6 +107,7 @@ async function oppdaterRapporteringsperiode(db: Database, oppdatertPeriode: IRap
       periode.innsendtTidspunkt = oppdatertPeriode.innsendtTidspunkt;
       periode.meldedato = oppdatertPeriode.meldedato;
       periode.registrertArbeidssoker = oppdatertPeriode.registrertArbeidssoker;
+      periode.sporsmalOmRegistrertArbeidssoker = oppdatertPeriode.sporsmalOmRegistrertArbeidssoker;
       periode.begrunnelse = oppdatertPeriode.begrunnelse;
     },
   });
