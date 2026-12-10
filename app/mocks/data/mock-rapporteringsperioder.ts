@@ -4,6 +4,7 @@ import { uuidv7 } from "uuidv7";
 import {
   AKTIVITET_TYPE,
   ARBEIDSSOKERSTATUS_AARSAK,
+  INNSENDT_TIL,
   MELDEKORT_TYPE,
   OPPRETTET_AV,
   RAPPORTERINGSPERIODE_STATUS,
@@ -1184,6 +1185,7 @@ const SCENARIO_CONFIGS: Record<ScenarioType, PeriodeConfig[]> = {
         ukerFraIDag: 12,
         periode: {
           opprettetAv: OPPRETTET_AV.Arena,
+          innsendtTil: INNSENDT_TIL.Arena,
           kanEndres: false,
           sporsmalOmRegistrertArbeidssoker: {
             svarFraBruker: null,
@@ -1209,6 +1211,7 @@ const SCENARIO_CONFIGS: Record<ScenarioType, PeriodeConfig[]> = {
       kanSendes: false,
       kanEndres: true,
       registrertArbeidssoker: null,
+      innsendtTil: INNSENDT_TIL.Dagpenger,
       ...config.periode,
     },
   })),

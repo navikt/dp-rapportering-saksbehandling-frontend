@@ -1,12 +1,13 @@
-import {
-  erPeriodeEtterregistrert,
-  erPeriodeOpprettetAvArena,
-} from "~/components/meldekort-liste/components/rad/MeldekortRad.helpers";
+import { erPeriodeEtterregistrert } from "~/components/meldekort-liste/components/rad/MeldekortRad.helpers";
 import type { IMeldekortHovedside } from "~/sanity/sider/hovedside/types";
 import { sanityTekst } from "~/sanity/utils";
 import type { ABTestVariant } from "~/utils/ab-test.utils";
-import { ANSVARLIG_SYSTEM, ARBEIDSSOKERSTATUS_AARSAK, ROLLE } from "~/utils/constants";
-import { skalViseArbeidssokerSporsmal } from "~/utils/meldekort-validering.helpers";
+import {
+  ANSVARLIG_SYSTEM,
+  ARBEIDSSOKERSTATUS_AARSAK,
+  INNSENDT_TIL,
+  ROLLE,
+} from "~/utils/constants";
 import { dagerForSent, erMeldekortSendtForSent } from "~/utils/rapporteringsperiode.utils";
 import type {
   ArbeidssokerstatusAarsak,
@@ -44,18 +45,23 @@ interface BeskjedIUtvidetInfo {
 export function hentArbeidssokerVisning(periode: IRapporteringsperiode): {
   svar: boolean | null;
   arsak: ArbeidssokerstatusAarsak | null;
-  skalVise: boolean;
   brukerNyttFormat: boolean;
 } {
   const sporsmal = periode.sporsmalOmRegistrertArbeidssoker;
   const brukerNyttFormat = sporsmal != null;
+
+  if (periode.innsendtTil === INNSENDT_TIL.Arena) {
+    return {
+      svar: null,
+      arsak: ARBEIDSSOKERSTATUS_AARSAK.UKJENT_AARSAK_MELDEKORTET_ER_MIGRERT_FRA_ARENA,
+      brukerNyttFormat,
+    };
+  }
+
   const svar = (sporsmal ? sporsmal.svarFraBruker : periode.registrertArbeidssoker) ?? null;
   const arsak = svar !== null ? null : (sporsmal?.arsakBrukerHarIkkeSvart ?? null);
-  const skalVise = brukerNyttFormat
-    ? svar !== null || arsak !== null
-    : svar !== null && skalViseArbeidssokerSporsmal(periode.type, true, periode.opprettetAv);
 
-  return { svar, arsak, skalVise, brukerNyttFormat };
+  return { svar, arsak, brukerNyttFormat };
 }
 
 /**
@@ -129,28 +135,12 @@ export function hentBeskjederForUtvidetInfo({
     });
   }
 
-  if (!brukerNyttFormat) {
-    if (erPeriodeOpprettetAvArena(periode)) {
-      const erKorrigert = erMeldekortKorrigert(periode);
-      beskjeder.push({
-        id: erKorrigert ? "korrigeringAvArenaMeldekort" : "fraArena",
-        tekst: erKorrigert
-          ? sanityTekst(
-              varsler?.korrigeringAvArenaMeldekort,
-              "hovedside.varsler.korrigeringAvArenaMeldekort",
-            )
-          : sanityTekst(varsler?.fraArena, "hovedside.varsler.fraArena"),
-        color: "info",
-      });
-    }
-
-    if (erPeriodeEtterregistrert(periode)) {
-      beskjeder.push({
-        id: "etterregistrert",
-        tekst: sanityTekst(varsler?.etterregistrert, "hovedside.varsler.etterregistrert"),
-        color: "info",
-      });
-    }
+  if (!brukerNyttFormat && !arsak && erPeriodeEtterregistrert(periode)) {
+    beskjeder.push({
+      id: "etterregistrert",
+      tekst: sanityTekst(varsler?.etterregistrert, "hovedside.varsler.etterregistrert"),
+      color: "info",
+    });
   }
 
   if (variant === "B" && !kanMeldekortEndres(periode, ansvarligSystem) && !arsak) {

@@ -49,8 +49,7 @@ export function UtvidetInfo({
   hovedsideData,
 }: IProps) {
   // Periode states
-  const { svar: arbeidssokerSvar, skalVise: skalViseArbeidssoker } =
-    hentArbeidssokerVisning(periode);
+  const { svar: arbeidssokerSvar } = hentArbeidssokerVisning(periode);
   const erKorrigert = erMeldekortKorrigert(periode);
   const kanEndres = kanMeldekortEndres(periode, ansvarligSystem);
   const erSaksbehandler = erKildeSaksbehandler(periode);
@@ -178,26 +177,24 @@ export function UtvidetInfo({
           )}
 
           {/* Arbeidssøker-spørsmål */}
-          {skalViseArbeidssoker && (
-            <DetailRow
-              label={sanityTekst(
-                labels?.svarPaaArbeidssoekerregistrering,
-                "hovedside.utvidetVisning.infoLabels.svarPaaArbeidssoekerregistrering",
-              )}
-            >
-              {arbeidssokerSvar !== null ? (
-                <Tag
-                  size="small"
-                  variant="outline"
-                  data-color={arbeidssokerSvar ? "success" : "danger"}
-                >
-                  {arbeidssokerSvar ? "Ja" : "Nei"}
-                </Tag>
-              ) : (
-                "–"
-              )}
-            </DetailRow>
-          )}
+          <DetailRow
+            label={sanityTekst(
+              labels?.svarPaaArbeidssoekerregistrering,
+              "hovedside.utvidetVisning.infoLabels.svarPaaArbeidssoekerregistrering",
+            )}
+          >
+            {arbeidssokerSvar !== null ? (
+              <Tag
+                size="small"
+                variant="outline"
+                data-color={arbeidssokerSvar ? "success" : "danger"}
+              >
+                {arbeidssokerSvar ? "Ja" : "Nei"}
+              </Tag>
+            ) : (
+              "—"
+            )}
+          </DetailRow>
 
           {/* Behandlingsbeløp */}
           {harBehandling && (

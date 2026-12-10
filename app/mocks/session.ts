@@ -1,7 +1,10 @@
 import { Collection } from "@msw/data";
 import z from "zod";
 
-import { sporsmalOmRegistrertArbeidssokerSchema } from "~/utils/meldekort.schema";
+import {
+  rapporteringsperiodeSchema,
+  sporsmalOmRegistrertArbeidssokerSchema,
+} from "~/utils/meldekort.schema";
 import { ScenarioType } from "~/utils/scenario.types";
 import type { IPerson, ISaksbehandler } from "~/utils/types";
 
@@ -112,6 +115,7 @@ class SessionRecord {
           kanSendesFra: z.string(),
           sisteFristForTrekk: z.string().nullable(),
           opprettetAv: z.string().nullable(),
+          innsendtTil: rapporteringsperiodeSchema.shape.innsendtTil,
           opprettetAvNavIdent: z.string().nullable().optional(),
           originalMeldekortId: z.uuid().nullable(),
           kilde: z
