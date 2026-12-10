@@ -238,7 +238,7 @@ importers:
         version: 5.3.0(supports-color@7.2.0)
       groq:
         specifier: ^6.24.0
-        version: 6.26.0
+        version: 6.27.0
       isbot:
         specifier: ^5.2.3
         version: 5.2.5
@@ -1920,8 +1920,8 @@ packages:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
 
-  groq@6.26.0:
-    resolution: {integrity: sha512-Xi01sOMV3q4yuN5mlOKeqOOe/NiYWfqCWD0hMPcUudZRORFdh8wWAjVByouf4YZrJ8G2+/mKctfbXe9U0NZEQA==}
+  groq@6.27.0:
+    resolution: {integrity: sha512-RVXNmIBeFBAaMS3/NVs1hbS40kvIMqrWeUUXpxtY/FFC53raKQ/R9Inirb1ySgeWSDbmIg0M8dg2rHRcadnFmg==}
     engines: {node: '>=22.12'}
 
   has-bigints@1.1.0:
@@ -5108,7 +5108,7 @@ snapshots:
 
   gopd@1.2.0: {}
 
-  groq@6.26.0: {}
+  groq@6.27.0: {}
 
   has-bigints@1.1.0: {}
 
