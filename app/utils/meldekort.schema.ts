@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   AKTIVITET_TYPE,
   ARBEIDSSOKERSTATUS_AARSAK,
+  INNSENDT_TIL,
   MELDEKORT_TYPE,
   OPPRETTET_AV,
   RAPPORTERINGSPERIODE_STATUS,
@@ -56,6 +57,7 @@ export const rapporteringsperiodeSchema = z.object({
   opprettetAvNavIdent: nonEmptyString.nullish(),
   begrunnelse: z.string().optional(),
   kilde: kildeSchema.nullable(),
+  innsendtTil: z.enum(INNSENDT_TIL).nullish(),
   originalMeldekortId: nonEmptyString.nullable(),
   innsendtTidspunkt: dateOrDateTime.nullable(),
   meldedato: z.iso.date().nullable(),

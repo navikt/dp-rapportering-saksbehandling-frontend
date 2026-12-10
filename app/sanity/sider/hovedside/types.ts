@@ -15,6 +15,11 @@ export interface IMeldekortHovedside {
     aktiviteterTittel: string;
     noActivitiesText: string;
     tabellTittel: string;
+    korrigertMeldekort: string;
+    etterregistrertMeldekort: string;
+    ikkeIDagpengesystemet: string;
+    periodeIFortid: string;
+    migrertFraArena: string;
     infoLabels: {
       meldedato: string;
       datoForInnsending: string;
