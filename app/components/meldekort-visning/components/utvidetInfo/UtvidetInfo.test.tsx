@@ -4,7 +4,14 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { IMeldekortHovedside } from "~/sanity/sider/hovedside/types";
-import { ANSVARLIG_SYSTEM, MELDEKORT_TYPE, OPPRETTET_AV, ROLLE } from "~/utils/constants";
+import {
+  ANSVARLIG_SYSTEM,
+  ARBEIDSSOKERSTATUS_AARSAK,
+  INNSENDT_TIL,
+  MELDEKORT_TYPE,
+  OPPRETTET_AV,
+  ROLLE,
+} from "~/utils/constants";
 import type { IRapporteringsperiode } from "~/utils/types";
 
 import { UtvidetInfo } from "./UtvidetInfo";
@@ -31,6 +38,16 @@ const mockHovedsideData: IMeldekortHovedside = {
     aktiviteterTittel: "Aktiviteter",
     noActivitiesText: "Ingen aktiviteter registrert",
     tabellTittel: "Detaljert informasjon om meldekortet",
+    korrigertMeldekort:
+      "Dette meldekortet er en korrigering og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
+    etterregistrertMeldekort:
+      "Dette meldekortet er typen Etterregistrert og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
+    ikkeIDagpengesystemet:
+      "På innsendingstidspunktet var ikke bruker i dagpengesystemet, og kunne derfor ikke svare på spørsmålet om arbeidssøkerregistrering.",
+    periodeIFortid:
+      "Bruker sendte meldekortet for sent til å kunne svare på spørsmålet om arbeidssøkerregistrering.",
+    migrertFraArena:
+      "Dette meldekortet er sendt inn til Arena og har derfor ikke svar på spørsmål om arbeidssøkerregistrering.",
     infoLabels: {
       meldedato: "Meldedato:",
       datoForInnsending: "Dato for innsending:",
@@ -402,6 +419,255 @@ describe("UtvidetInfo", () => {
   });
 
   describe("Rendering av arbeidssøker-spørsmål", () => {
+    it.each([
+      ["gammelt", true],
+      ["gammelt", false],
+      ["gammelt", null],
+      ["nytt", true],
+      ["nytt", false],
+      ["nytt", null],
+    ] as const)(
+      "viser strek og Arena-beskjed med %s format og svaret %s",
+      (format, svarFraBruker) => {
+        render(
+          <UtvidetInfo
+            kanRedigere={true}
+            periode={{
+              ...basePeriode,
+              opprettetAv: OPPRETTET_AV.Dagpenger,
+              innsendtTil: INNSENDT_TIL.Arena,
+              registrertArbeidssoker: svarFraBruker,
+              sporsmalOmRegistrertArbeidssoker:
+                format === "nytt" ? { svarFraBruker, arsakBrukerHarIkkeSvart: null } : undefined,
+            }}
+            variant="B"
+            ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+            hovedsideData={mockHovedsideData}
+          />,
+        );
+
+        expect(
+          screen.getByText("Svar på spørsmål om arbeidssøkerregistrering:"),
+        ).toBeInTheDocument();
+        expect(screen.getByText("—")).toBeInTheDocument();
+        expect(screen.queryByText("Ja")).not.toBeInTheDocument();
+        expect(screen.queryByText("Nei")).not.toBeInTheDocument();
+        expect(screen.getByRole("note")).toHaveTextContent(
+          mockHovedsideData.utvidetVisning.migrertFraArena,
+        );
+      },
+    );
+
+    it.each([
+      ["gammelt", true],
+      ["gammelt", false],
+      ["nytt", true],
+      ["nytt", false],
+    ] as const)(
+      "viser %s format med svaret %s når meldekortet er opprettet i Arena, men sendt til Dagpenger",
+      (format, svarFraBruker) => {
+        render(
+          <UtvidetInfo
+            kanRedigere={true}
+            periode={{
+              ...basePeriode,
+              opprettetAv: OPPRETTET_AV.Arena,
+              innsendtTil: INNSENDT_TIL.Dagpenger,
+              registrertArbeidssoker: svarFraBruker,
+              sporsmalOmRegistrertArbeidssoker:
+                format === "nytt" ? { svarFraBruker, arsakBrukerHarIkkeSvart: null } : undefined,
+            }}
+            ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+            hovedsideData={mockHovedsideData}
+          />,
+        );
+
+        expect(screen.getByText(svarFraBruker ? "Ja" : "Nei")).toBeInTheDocument();
+        expect(screen.queryByText("—")).not.toBeInTheDocument();
+        expect(screen.queryByRole("note")).not.toBeInTheDocument();
+      },
+    );
+
+    it.each([true, false])("viser nytt svar %s fremfor det gamle feltet", (svarFraBruker) => {
+      render(
+        <UtvidetInfo
+          kanRedigere={true}
+          periode={{
+            ...basePeriode,
+            registrertArbeidssoker: !svarFraBruker,
+            sporsmalOmRegistrertArbeidssoker: {
+              svarFraBruker,
+              arsakBrukerHarIkkeSvart: null,
+            },
+          }}
+          ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+          hovedsideData={mockHovedsideData}
+        />,
+      );
+
+      expect(screen.getByText(svarFraBruker ? "Ja" : "Nei")).toHaveAttribute(
+        "data-color",
+        svarFraBruker ? "success" : "danger",
+      );
+      expect(screen.queryByText(svarFraBruker ? "Nei" : "Ja")).not.toBeInTheDocument();
+    });
+
+    it.each([true, false])(
+      "prioriterer nytt svar %s og skjuler årsaksbeskjeden når begge finnes",
+      (svarFraBruker) => {
+        render(
+          <UtvidetInfo
+            kanRedigere={true}
+            periode={{
+              ...basePeriode,
+              sporsmalOmRegistrertArbeidssoker: {
+                svarFraBruker,
+                arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+              },
+            }}
+            ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+            hovedsideData={mockHovedsideData}
+          />,
+        );
+
+        expect(screen.getByText(svarFraBruker ? "Ja" : "Nei")).toBeInTheDocument();
+        expect(screen.queryByText(svarFraBruker ? "Nei" : "Ja")).not.toBeInTheDocument();
+        expect(screen.queryByRole("note")).not.toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      [
+        ARBEIDSSOKERSTATUS_AARSAK.KORRIGERT_MELDEKORT,
+        "korrigertMeldekort",
+        { type: MELDEKORT_TYPE.KORRIGERT, originalMeldekortId: "original-123" },
+      ],
+      [
+        ARBEIDSSOKERSTATUS_AARSAK.ETTERREGISTRERT_MELDEKORT,
+        "etterregistrertMeldekort",
+        { type: MELDEKORT_TYPE.ETTERREGISTRERT },
+      ],
+      [
+        ARBEIDSSOKERSTATUS_AARSAK.DAGPENGER_HAR_IKKE_ANSVAR_FOR_SPORSMAL_OM_ARBEIDSSOKERSTATUS,
+        "ikkeIDagpengesystemet",
+        { type: MELDEKORT_TYPE.ORDINAERT },
+      ],
+      [
+        ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+        "periodeIFortid",
+        { type: MELDEKORT_TYPE.ORDINAERT },
+      ],
+      [
+        ARBEIDSSOKERSTATUS_AARSAK.UKJENT_AARSAK_MELDEKORTET_ER_MIGRERT_FRA_ARENA,
+        "migrertFraArena",
+        { opprettetAv: OPPRETTET_AV.Arena, innsendtTil: INNSENDT_TIL.Arena },
+      ],
+    ] as const)(
+      "viser strek og én årsaksbeskjed fra Sanity for %s",
+      (arsakBrukerHarIkkeSvart, felt, metadata) => {
+        const tekst = `Sanity-tekst for ${felt}`;
+        render(
+          <UtvidetInfo
+            kanRedigere={true}
+            periode={{
+              ...basePeriode,
+              ...metadata,
+              sporsmalOmRegistrertArbeidssoker: {
+                svarFraBruker: null,
+                arsakBrukerHarIkkeSvart,
+              },
+            }}
+            variant="B"
+            ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+            hovedsideData={{
+              ...mockHovedsideData,
+              utvidetVisning: {
+                ...mockHovedsideData.utvidetVisning,
+                [felt]: tekst,
+              },
+            }}
+          />,
+        );
+
+        expect(
+          screen.getByText("Svar på spørsmål om arbeidssøkerregistrering:"),
+        ).toBeInTheDocument();
+        expect(screen.getByText("—")).toBeInTheDocument();
+        expect(screen.queryByText("Ja")).not.toBeInTheDocument();
+        expect(screen.queryByText("Nei")).not.toBeInTheDocument();
+        expect(screen.getByRole("note")).toHaveTextContent(tekst);
+      },
+    );
+
+    it("prioriterer Arena-beskjeden når flere andre infobokser ellers ville blitt vist", () => {
+      render(
+        <UtvidetInfo
+          kanRedigere={true}
+          periode={{
+            ...basePeriode,
+            type: MELDEKORT_TYPE.ETTERREGISTRERT,
+            opprettetAv: OPPRETTET_AV.Arena,
+            innsendtTil: INNSENDT_TIL.Arena,
+            originalMeldekortId: "original-123",
+            registrertArbeidssoker: true,
+            sporsmalOmRegistrertArbeidssoker: {
+              svarFraBruker: null,
+              arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.KORRIGERT_MELDEKORT,
+            },
+          }}
+          variant="B"
+          ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+          hovedsideData={mockHovedsideData}
+        />,
+      );
+
+      expect(screen.getByRole("note")).toHaveTextContent(
+        mockHovedsideData.utvidetVisning.migrertFraArena,
+      );
+      expect(screen.getByText("—")).toBeInTheDocument();
+      expect(screen.queryByText("Ja")).not.toBeInTheDocument();
+    });
+
+    it("viser strek når det nye objektet mangler både svar og årsak, selv om gammelt svar finnes", () => {
+      render(
+        <UtvidetInfo
+          kanRedigere={true}
+          periode={{
+            ...basePeriode,
+            registrertArbeidssoker: true,
+            sporsmalOmRegistrertArbeidssoker: {
+              svarFraBruker: null,
+              arsakBrukerHarIkkeSvart: null,
+            },
+          }}
+          ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+          hovedsideData={mockHovedsideData}
+        />,
+      );
+
+      expect(screen.getByText("Svar på spørsmål om arbeidssøkerregistrering:")).toBeInTheDocument();
+      expect(screen.getByText("—")).toBeInTheDocument();
+      expect(screen.queryByText("Ja")).not.toBeInTheDocument();
+      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    });
+
+    it("bruker gammelt svar når det nye objektet er null", () => {
+      render(
+        <UtvidetInfo
+          kanRedigere={true}
+          periode={{
+            ...basePeriode,
+            registrertArbeidssoker: false,
+            sporsmalOmRegistrertArbeidssoker: null,
+          }}
+          ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+          hovedsideData={mockHovedsideData}
+        />,
+      );
+
+      expect(screen.getByText("Nei")).toBeInTheDocument();
+    });
+
     it("skal vise 'Ja' når registrertArbeidssoker er true", () => {
       const periode: IRapporteringsperiode = {
         ...basePeriode,
@@ -442,7 +708,7 @@ describe("UtvidetInfo", () => {
       expect(screen.getByText("Nei")).toBeInTheDocument();
     });
 
-    it("skal ikke vise arbeidssøker-spørsmål når registrertArbeidssoker er null", () => {
+    it("viser arbeidssøker-spørsmål med strek når registrertArbeidssoker er null", () => {
       const periode: IRapporteringsperiode = {
         ...basePeriode,
         registrertArbeidssoker: null,
@@ -458,16 +724,16 @@ describe("UtvidetInfo", () => {
         />,
       );
 
-      expect(
-        screen.queryByText("Svar på spørsmål om arbeidssøkerregistrering:"),
-      ).not.toBeInTheDocument();
+      expect(screen.getByText("Svar på spørsmål om arbeidssøkerregistrering:")).toBeInTheDocument();
+      expect(screen.getByText("—")).toBeInTheDocument();
     });
 
-    it("skal ikke vise arbeidssøker-spørsmål når registrertArbeidssoker mangler", () => {
-      const periode = {
+    it("viser svaret også for etterregistrerte meldekort", () => {
+      const periode: IRapporteringsperiode = {
         ...basePeriode,
-      } as IRapporteringsperiode;
-      // Eksplisitt ikke setter registrertArbeidssoker
+        type: MELDEKORT_TYPE.ETTERREGISTRERT,
+        registrertArbeidssoker: true,
+      };
 
       render(
         <UtvidetInfo
@@ -479,13 +745,43 @@ describe("UtvidetInfo", () => {
         />,
       );
 
-      expect(
-        screen.queryByText("Svar på spørsmål om arbeidssøkerregistrering:"),
-      ).not.toBeInTheDocument();
+      expect(screen.getByText("Svar på spørsmål om arbeidssøkerregistrering:")).toBeInTheDocument();
+      expect(screen.getByText("Ja")).toBeInTheDocument();
     });
   });
 
-  describe("Alert for for sent innsendt", () => {
+  describe("Infokort for eksisterende meldinger", () => {
+    it.each([
+      [
+        mockHovedsideData.utvidetVisning.migrertFraArena,
+        { opprettetAv: OPPRETTET_AV.Arena, innsendtTil: INNSENDT_TIL.Arena },
+        null,
+      ],
+      [
+        mockHovedsideData.utvidetVisning.migrertFraArena,
+        {
+          opprettetAv: OPPRETTET_AV.Arena,
+          innsendtTil: INNSENDT_TIL.Arena,
+          originalMeldekortId: "original-123",
+        },
+        null,
+      ],
+      [mockHovedsideData.varsler.etterregistrert, { type: MELDEKORT_TYPE.ETTERREGISTRERT }, null],
+      [mockHovedsideData.varsler.kanIkkeEndres, {}, "B"],
+    ] as const)("viser meldingen «%s» i et infokort", (tekst, metadata, variant) => {
+      render(
+        <UtvidetInfo
+          kanRedigere={true}
+          periode={{ ...basePeriode, ...metadata }}
+          ansvarligSystem={ANSVARLIG_SYSTEM.DP}
+          variant={variant}
+          hovedsideData={mockHovedsideData}
+        />,
+      );
+
+      expect(screen.getByRole("note")).toHaveTextContent(tekst);
+    });
+
     it("skal vise advarsel når meldekort er sendt for sent", () => {
       const periode: IRapporteringsperiode = {
         ...basePeriode,
@@ -503,8 +799,9 @@ describe("UtvidetInfo", () => {
         />,
       );
 
-      expect(screen.getByText(/dette meldekortet er sendt inn/i)).toBeInTheDocument();
-      expect(screen.getByText(/etter fristen/i)).toBeInTheDocument();
+      expect(screen.getByRole("note")).toHaveTextContent(
+        "Dette meldekortet er sendt inn 3 dager etter fristen.",
+      );
     });
 
     it("skal vise korrekt antall dager når sendt 1 dag for sent", () => {

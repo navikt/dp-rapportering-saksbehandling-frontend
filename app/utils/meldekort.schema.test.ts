@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
-import { AKTIVITET_TYPE, ARBEIDSSOKERSTATUS_AARSAK } from "./constants";
+import { AKTIVITET_TYPE, ARBEIDSSOKERSTATUS_AARSAK, INNSENDT_TIL } from "./constants";
 import {
   aktivitetSchema,
   korrigerMeldekortSchema,
@@ -54,6 +54,14 @@ describe("meldekortskjemaer", () => {
     expect(rapporteringsperiodeSchema.parse(periode)).toEqual(periode);
   });
 
+  it.each([INNSENDT_TIL.Arena, INNSENDT_TIL.Dagpenger, null, undefined])(
+    "bevarer innsendtTil: %s",
+    (innsendtTil) => {
+      const data = { ...periode, innsendtTil };
+      expect(rapporteringsperiodeSchema.parse(data)).toEqual(data);
+    },
+  );
+
   it.each([
     undefined,
     null,
@@ -89,6 +97,8 @@ describe("meldekortskjemaer", () => {
     { status: "ukjent" },
     { type: "ukjent" },
     { opprettetAvNavIdent: 123 },
+    { innsendtTil: "ukjent" },
+    { innsendtTil: 123 },
     { innsendtTidspunkt: "feil" },
   ])("avviser ugyldige periodefelter %j", (felter) => {
     expect(rapporteringsperiodeSchema.safeParse({ ...periode, ...felter }).success).toBe(false);

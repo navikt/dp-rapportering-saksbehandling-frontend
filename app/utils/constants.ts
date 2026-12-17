@@ -10,6 +10,11 @@ export const OPPRETTET_AV = {
   Dagpenger: "Dagpenger",
 } as const;
 
+export const INNSENDT_TIL = {
+  Arena: "Arena",
+  Dagpenger: "Dagpenger",
+} as const;
+
 export const ROLLE = {
   Bruker: "Bruker",
   Saksbehandler: "Saksbehandler",

@@ -3,6 +3,8 @@ import { uuidv7 } from "uuidv7";
 
 import {
   AKTIVITET_TYPE,
+  ARBEIDSSOKERSTATUS_AARSAK,
+  INNSENDT_TIL,
   MELDEKORT_TYPE,
   OPPRETTET_AV,
   RAPPORTERINGSPERIODE_STATUS,
@@ -1116,6 +1118,103 @@ const SCENARIO_CONFIGS: Record<ScenarioType, PeriodeConfig[]> = {
   ],
 
   [ScenarioType.INGEN_MELDEKORT]: [],
+  [ScenarioType.ARBEIDSSOKERSVAR]: (
+    [
+      {
+        ukerFraIDag: 2,
+        periode: {
+          id: "019a6dee-0000-7000-a001-000000000001",
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: true,
+            arsakBrukerHarIkkeSvart: null,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 4,
+        periode: {
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: false,
+            arsakBrukerHarIkkeSvart: null,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 2,
+        meldedatoRelativTilPeriodeSlutt: 2,
+        periode: {
+          originalMeldekortId: "019a6dee-0000-7000-a001-000000000001",
+          sisteFristForTrekk: null,
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.KORRIGERT_MELDEKORT,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 6,
+        periode: {
+          type: MELDEKORT_TYPE.ETTERREGISTRERT,
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ETTERREGISTRERT_MELDEKORT,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 8,
+        periode: {
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart:
+              ARBEIDSSOKERSTATUS_AARSAK.DAGPENGER_HAR_IKKE_ANSVAR_FOR_SPORSMAL_OM_ARBEIDSSOKERSTATUS,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 10,
+        meldedatoRelativTilPeriodeSlutt: 30,
+        periode: {
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 12,
+        periode: {
+          opprettetAv: OPPRETTET_AV.Arena,
+          innsendtTil: INNSENDT_TIL.Arena,
+          kanEndres: false,
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart:
+              ARBEIDSSOKERSTATUS_AARSAK.UKJENT_AARSAK_MELDEKORTET_ER_MIGRERT_FRA_ARENA,
+          },
+        },
+      },
+      {
+        ukerFraIDag: 14,
+        periode: {
+          sporsmalOmRegistrertArbeidssoker: {
+            svarFraBruker: null,
+            arsakBrukerHarIkkeSvart: null,
+          },
+        },
+      },
+    ] satisfies PeriodeConfig[]
+  ).map((config) => ({
+    ...config,
+    periode: {
+      status: RAPPORTERINGSPERIODE_STATUS.Innsendt,
+      kanSendes: false,
+      kanEndres: true,
+      registrertArbeidssoker: null,
+      innsendtTil: INNSENDT_TIL.Dagpenger,
+      ...config.periode,
+    },
+  })),
 };
 
 // TODO: Legg til klokkeslett på innsendtTidspunkt

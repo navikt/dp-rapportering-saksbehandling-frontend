@@ -9,6 +9,7 @@ export enum ScenarioType {
   ARENA_MELDEKORT = "ARENA_MELDEKORT",
   STOPPET_FOR_3_MANEDER = "stoppet_for_3_maneder",
   INGEN_MELDEKORT = "ingen_meldekort",
+  ARBEIDSSOKERSVAR = "arbeidssokersvar",
 }
 
 export interface IScenario {
