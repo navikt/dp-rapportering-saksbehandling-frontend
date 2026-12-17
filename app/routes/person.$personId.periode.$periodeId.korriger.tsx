@@ -21,8 +21,7 @@ import { sanityTekst } from "~/sanity/utils";
 import stylesOriginal from "~/styles/route-styles/korriger.module.css";
 import stylesVariantB from "~/styles/route-styles/korrigerVariantB.module.css";
 import { getABTestVariant } from "~/utils/ab-test.server";
-import { MODAL_ACTION_TYPE } from "~/utils/constants";
-import { QUERY_PARAMS } from "~/utils/constants";
+import { MODAL_ACTION_TYPE, QUERY_PARAMS, ROLLE } from "~/utils/constants";
 import { DatoFormat, formatterDato, formatterDatoUTC, ukenummer } from "~/utils/dato.utils";
 import { addDemoParamsToURL, buildURLWithDemoParams } from "~/utils/demo-params.utils";
 import {
@@ -30,7 +29,8 @@ import {
   konverterTimerFraISO8601Varighet,
   konverterTimerTilISO8601Varighet,
 } from "~/utils/korrigering.utils";
-import type { IRapporteringsperiode } from "~/utils/types";
+import type { IKorrigerMeldekort, IRapporteringsperiode } from "~/utils/types";
+import { erToggleAktiv, FEATURE_TOGGLES } from "~/utils/unleash.server";
 
 import type { Route } from "./+types/person.$personId.periode.$periodeId.korriger";
 
@@ -44,6 +44,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const periode = await hentPeriode<IRapporteringsperiode>(request, personId, params.periodeId);
   const variant = getABTestVariant(request);
+  const skalJusteringVisningAvSpm5 = await erToggleAktiv(FEATURE_TOGGLES.justeringAvSpm5);
 
   let korrigerData: IMeldekortKorriger | null = null;
   try {
@@ -59,11 +60,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     );
   }
 
-  return { periode, saksbehandler, personId, variant, korrigerData };
+  return {
+    periode,
+    saksbehandler,
+    personId,
+    variant,
+    korrigerData,
+    skalJusteringVisningAvSpm5,
+  };
 }
 
 export default function Periode() {
-  const { periode, saksbehandler, personId, variant, korrigerData } =
+  const { periode, saksbehandler, personId, variant, korrigerData, skalJusteringVisningAvSpm5 } =
     useLoaderData<typeof loader>();
   const rootData = useRouteLoaderData("root");
   const fetcher = useFetcher();
@@ -129,19 +137,26 @@ export default function Periode() {
   const handleSubmit = () => {
     // Send kun IKorrigerMeldekort felter - ikke hele IRapporteringsperiode
     // Dette unngår at API-ruten feiltolker requesten som en oppdatering
-    const korrigertPeriode = {
+    const korrigertPeriode: IKorrigerMeldekort = {
       ident: periode.ident,
       originalMeldekortId: periode.id,
       periode: periode.periode,
       dager: korrigerteDager.map(konverterTimerTilISO8601Varighet),
       kilde: {
-        rolle: "Saksbehandler",
+        rolle: ROLLE.Saksbehandler,
         ident: saksbehandler.onPremisesSamAccountName,
       },
       begrunnelse: skjema.state.begrunnelse,
       meldedato: skjema.state.valgtDato
         ? format(skjema.state.valgtDato, "yyyy-MM-dd")
         : periode.meldedato!,
+      ...(skalJusteringVisningAvSpm5 && {
+        sporsmalOmRegistrertArbeidssoker: {
+          svarFraBruker: null,
+          arsakBrukerHarIkkeSvart:
+            periode.sporsmalOmRegistrertArbeidssoker?.arsakBrukerHarIkkeSvart ?? null,
+        },
+      }),
     };
 
     const actionUrl = new URL("/api/rapportering", window.location.origin);

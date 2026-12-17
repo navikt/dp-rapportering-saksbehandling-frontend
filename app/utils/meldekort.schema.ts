@@ -73,13 +73,14 @@ export const sendInnMeldekortSchema = rapporteringsperiodeSchema
     sisteFristForTrekk: true,
     opprettetAv: true,
     meldedato: true,
+    sporsmalOmRegistrertArbeidssoker: true,
   })
   .extend({
     status: z.literal(RAPPORTERINGSPERIODE_STATUS.Innsendt),
     kilde: kildeSchema,
     begrunnelse: z.string(),
     innsendtTidspunkt: rapporteringsperiodeSchema.shape.innsendtTidspunkt.optional(),
-    registrertArbeidssoker: z.boolean(),
+    registrertArbeidssoker: rapporteringsperiodeSchema.shape.registrertArbeidssoker,
   });
 
 export const korrigerMeldekortSchema = rapporteringsperiodeSchema
@@ -87,6 +88,7 @@ export const korrigerMeldekortSchema = rapporteringsperiodeSchema
     ident: true,
     periode: true,
     dager: true,
+    sporsmalOmRegistrertArbeidssoker: true,
   })
   .extend({
     originalMeldekortId: nonEmptyString,

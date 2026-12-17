@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { korrigerPeriode, oppdaterPeriode } from "~/models/rapporteringsperiode.server";
 import { action as routeAction, loader } from "~/routes/api.rapportering";
-import { OPPRETTET_AV } from "~/utils/constants";
+import { ARBEIDSSOKERSTATUS_AARSAK, OPPRETTET_AV } from "~/utils/constants";
 import type { IKorrigerMeldekort, ISendInnMeldekort } from "~/utils/types";
 
 // Mock dependencies
@@ -248,12 +248,57 @@ describe("validering av api.rapportering", () => {
     expect(korrigerPeriode).not.toHaveBeenCalled();
   });
 
-  it("godtar oppdatering med null meldedato og false arbeidssoker", async () => {
-    const payload = { ...gyldigOppdatering, originalMeldekortId: undefined };
-    expect(await kjorActionData(lagRequest(payload))).toHaveProperty("success", true);
-    expect(oppdaterPeriode).toHaveBeenCalledWith(
+  it.each([false, null])(
+    "godtar oppdatering med null meldedato og %s arbeidssoker",
+    async (registrertArbeidssoker) => {
+      const payload = {
+        ...gyldigOppdatering,
+        originalMeldekortId: undefined,
+        registrertArbeidssoker,
+      };
+      expect(await kjorActionData(lagRequest(payload))).toHaveProperty("success", true);
+      expect(oppdaterPeriode).toHaveBeenCalledWith(
+        expect.objectContaining({
+          periode: expect.objectContaining({ registrertArbeidssoker, meldedato: null }),
+        }),
+      );
+    },
+  );
+
+  it.each([true, false, null])(
+    "bevarer arbeidssokersvar %s og backend-arsak ved innsending",
+    async (svarFraBruker) => {
+      const sporsmalOmRegistrertArbeidssoker = {
+        svarFraBruker,
+        arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ARBEIDSSOKERPERIODEN_ER_I_FORTID,
+      };
+      const payload = {
+        ...gyldigOppdatering,
+        originalMeldekortId: undefined,
+        sporsmalOmRegistrertArbeidssoker,
+      };
+
+      expect(await kjorActionData(lagRequest(payload))).toHaveProperty("success", true);
+      expect(oppdaterPeriode).toHaveBeenCalledWith(
+        expect.objectContaining({
+          periode: expect.objectContaining({ sporsmalOmRegistrertArbeidssoker }),
+        }),
+      );
+    },
+  );
+
+  it("bevarer null svar og backend-arsak ved korrigering", async () => {
+    const sporsmalOmRegistrertArbeidssoker = {
+      svarFraBruker: null,
+      arsakBrukerHarIkkeSvart: ARBEIDSSOKERSTATUS_AARSAK.ETTERREGISTRERT_MELDEKORT,
+    };
+
+    expect(
+      await kjorActionData(lagRequest({ ...gyldigPeriode, sporsmalOmRegistrertArbeidssoker })),
+    ).toHaveProperty("success", true);
+    expect(korrigerPeriode).toHaveBeenCalledWith(
       expect.objectContaining({
-        periode: expect.objectContaining({ registrertArbeidssoker: false, meldedato: null }),
+        periode: expect.objectContaining({ sporsmalOmRegistrertArbeidssoker }),
       }),
     );
   });

@@ -33,6 +33,8 @@ export interface IValideringsKontekst {
   isKorrigering: boolean;
   /** Om arbeidssøker-spørsmålet skal vises og valideres */
   showArbeidssokerField: boolean;
+  /** Om feltet vises deaktivert fordi backend har en årsak til at bruker ikke har svart */
+  erArbeidssokerFieldDeaktivert?: boolean;
   /** Originale data for sammenligning ved korrigering */
   originalData?: {
     meldedato: string | null;
@@ -56,23 +58,25 @@ export interface ISkjemaData {
  * @param meldekortType - Type meldekort fra IRapporteringsperiode.type
  * @param erSaksbehandlerFlate - Om dette er saksbehandlerflaten
  * @param opprettetAv - Hvem som opprettet meldekortet (Arena eller Dagpenger)
+ * @param skalIgnorereOpprettetAv - Om forskjellen mellom Arena og Dagpenger skal ignoreres (ny logikk bak toggle)
  * @returns true hvis spørsmålet skal vises
  */
 export function skalViseArbeidssokerSporsmal(
   meldekortType: string | undefined,
-  erSaksbehandlerFlate: boolean,
+  erSaksbehandlerFlate = true,
   opprettetAv?: TOpprettetAv,
+  skalIgnorereOpprettetAv = false,
 ): boolean {
   if (!erSaksbehandlerFlate) {
     return true;
   }
 
-  // Skjul spørsmålet for etterregistrerte meldekort og Arena-meldekort i saksbehandlerflaten
+  // Skjul spørsmålet for etterregistrerte meldekort
   if (meldekortType === MELDEKORT_TYPE.ETTERREGISTRERT) {
     return false;
   }
 
-  if (opprettetAv === OPPRETTET_AV.Arena) {
+  if (!skalIgnorereOpprettetAv && opprettetAv === OPPRETTET_AV.Arena) {
     return false;
   }
 
@@ -207,7 +211,7 @@ export function validerMeldekortSkjema(
   kontekst: IValideringsKontekst,
 ): IValideringsFeil {
   const { meldedato, registrertArbeidssoker, begrunnelse, dager } = skjemaData;
-  const { isKorrigering, showArbeidssokerField } = kontekst;
+  const { isKorrigering, showArbeidssokerField, erArbeidssokerFieldDeaktivert } = kontekst;
 
   // Valider aktiviteter: timer-verdier, duplikate aktivitetstyper og ugyldige aktivitetskombinasjoner
   const ugyldigeAktiviteter = validerAktiviteter(dager);
@@ -227,7 +231,8 @@ export function validerMeldekortSkjema(
     // Fyll ut: Må ha meldedato + besvart arbeidssøker + begrunnelse (aktivitet IKKE påkrevd)
     return {
       meldedato: !meldedato,
-      arbeidssoker: showArbeidssokerField && registrertArbeidssoker === null,
+      arbeidssoker:
+        showArbeidssokerField && !erArbeidssokerFieldDeaktivert && registrertArbeidssoker === null,
       begrunnelse: begrunnelse.trim() === "",
       aktiviteter: ugyldigeAktiviteter,
       endringer: false,
