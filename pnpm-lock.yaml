@@ -211,7 +211,7 @@ importers:
         version: 4.2.3
       '@portabletext/react':
         specifier: ^8.0.1
-        version: 8.0.2(react@19.3.1)
+        version: 8.0.3(react@19.3.1)
       '@react-router/express':
         specifier: 8.5.5
         version: 8.5.5(express@5.3.0(supports-color@7.2.0))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
@@ -833,8 +833,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@portabletext/react@8.0.2':
-    resolution: {integrity: sha512-D825eu342QAQ379bzUXcSR1XGfwRtORsVZaAA86JCKLlShKjELUedzyd0r2B+FBsD4iJsJELKLwTQFglGdL+tw==}
+  '@portabletext/react@8.0.3':
+    resolution: {integrity: sha512-jbY0YJP32by9iDCCNBMkby4Kitr8NlMpltpGUZDHZyFGJBReGTr7Uthi9nufjKH/G/aXl2j0aa8yF9xxHODkig==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: ^19
@@ -3857,7 +3857,7 @@ snapshots:
     dependencies:
       playwright: 1.66.1
 
-  '@portabletext/react@8.0.2(react@19.3.1)':
+  '@portabletext/react@8.0.3(react@19.3.1)':
     dependencies:
       '@portabletext/toolkit': 6.1.1
       '@portabletext/types': 4.0.3
